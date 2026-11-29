@@ -169,7 +169,7 @@ export const MainLayout: React.FC = () => {
             className={`farmer-nav-item ${location.pathname === '/farmer' ? 'active' : ''}`}
           >
             <Droplet size={15} />
-            <span>{t('myWaterSharing')}</span>
+            <span>{t('myWaterSharing').replace(/^💧\s*/, '')}</span>
           </Link>
           <Link
             to="/farmer-portal"

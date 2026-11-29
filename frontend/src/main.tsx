@@ -5,6 +5,7 @@ import { ScenarioProvider } from './context/ScenarioContext';
 import { ViewModeProvider } from './context/ViewModeContext';
 import { App } from './App';
 import './styles/index.css';
+import './styles/ai-enhancements.css';
 
 const container = document.getElementById('root');
 if (!container) {

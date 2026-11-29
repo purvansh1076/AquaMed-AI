@@ -9,7 +9,7 @@
 
 ## 1. Executive Summary
 
-AquaMedi AI is a research and engineering decision-support platform designed to address agricultural water allocation and multi-farmer dispute mediation. The platform couples FAO-56 Penman-Monteith agronomic modeling with modern machine learning (XGBoost Regressor), distribution-free uncertainty estimation (Split Conformal Prediction & Group Conformal), constrained mathematical optimization (Google OR-Tools GLOP), and cooperative game theory (Nash Bargaining Solution).
+AquaMedi AI is a research and engineering decision-support platform designed to address agricultural water allocation and multi-farmer dispute mediation. The platform couples FAO-56 Penman-Monteith agronomic modeling with modern machine learning (XGBoost Regressor), empirically calibrated uncertainty estimation (Split Conformal Prediction & Group Conformal), constrained mathematical optimization (Google OR-Tools GLOP), and cooperative game theory (Nash Bargaining Solution).
 
 This v1.0.0 release packages the complete, fully tested, and hardened codebase prepared for open-source publication and academic evaluation.
 
@@ -30,8 +30,8 @@ This v1.0.0 release packages the complete, fully tested, and hardened codebase p
 
 ### C. Machine Learning & Uncertainty Estimation
 - **Production XGBoost Regressor:** Locked production model ($R^2 = 0.9699$, $\text{MAE} = 18.63\text{ m}^3$, $\text{RMSE} = 29.27\text{ m}^3$) trained on 22 engineered agronomic features.
-- **Split Conformal Prediction:** Finite-sample-corrected distribution-free prediction intervals achieving empirical coverage of 90.24% at the nominal 90% confidence level.
-- **Group-Conditional Conformal Predictor:** Stratified uncertainty bounds calibrated by crop type and growth stage with exact finite-sample quantile corrections.
+- **Split Conformal Prediction:** Finite-sample-corrected interval construction with **empirical** calibration. No distribution-free finite-sample guarantee is claimed, because the 450-record calibration split also selected the XGBoost iteration through early stopping (`best_iteration = 120`). Observed held-out coverage is 90.24% for the unscaled threshold and 97.34% for the area-scaled interval actually served, against a nominal 90% target; these are measurements on one synthetic split, not certified bounds.
+- **Group-Conditional Conformal Predictor:** Stratified uncertainty bounds calibrated by crop type and growth stage, using the exact finite-sample order statistic rather than an interpolated quantile. This is a research/validation component: it is not wired into the production prediction path and carries the same no-guarantee status.
 
 ### D. Constrained Optimization & Multi-Agent Mediation
 - **Linear Programming Allocation:** Google OR-Tools GLOP solver maximizing aggregate agricultural utility and fairness subject to canal flow capacities, physical delivery bounds, and minimum water constraints.

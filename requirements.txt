@@ -1,0 +1,3 @@
+# AquaMedi AI — Python Dependencies
+# Root proxy linking to primary backend requirements specification
+-r backend/requirements.txt

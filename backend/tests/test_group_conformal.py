@@ -12,6 +12,12 @@ def test_group_conformal_fallback():
     # small groups -> fallback to global
     iv = gcp.predict_interval(100.0, farm_area_ha=1.0, group="wheat")
     assert iv["lower_bound_m3"] <= 100.0 <= iv["upper_bound_m3"]
+    # Phase U7.3 CP-02 transparency checks
+    assert iv["coverage_type"] == "marginal_fallback"
+    assert iv["group_conditional_guarantee"] is False
+    assert iv["calibration_source"] == "global"
+    assert iv["fallback_reason"] == "INSUFFICIENT_GROUP_SAMPLE_SIZE"
+    assert iv["status"] == "SUCCESS"
 
 
 def test_group_conformal_large_group():
@@ -22,3 +28,11 @@ def test_group_conformal_large_group():
     gcp.calibrate(residuals, scales, groups)
     assert "a" in gcp.group_q
     assert "b" in gcp.group_q
+
+    # Group 'a' interval check
+    iv_a = gcp.predict_interval(100.0, farm_area_ha=1.0, group="a")
+    assert iv_a["coverage_type"] == "group_specific"
+    assert iv_a["group_conditional_guarantee"] is True
+    assert iv_a["calibration_source"] == "group"
+    assert iv_a["fallback_reason"] is None
+    assert iv_a["status"] == "SUCCESS"

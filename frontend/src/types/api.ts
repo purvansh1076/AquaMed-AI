@@ -207,6 +207,67 @@ export interface ShadowComparisonDetails {
   disclaimer: string;
 }
 
+export type ConformalCoverageType =
+  | 'marginal'
+  | 'marginal_fallback'
+  | 'group_specific'
+  | 'unavailable';
+
+export type ConformalStatus = 'SUCCESS' | 'INSUFFICIENT_CALIBRATION_DATA';
+
+export type ConformalGuaranteeStatus =
+  | 'nominal_exchangeability_assumed'
+  | 'heuristic_area_scaled_no_finite_sample_guarantee'
+  | 'empirical_calibration_model_selection_exposed'
+  | 'empirical_calibration_provenance_unverified'
+  | 'unverified'
+  | 'unavailable';
+
+/** How the calibration split was used. `val_split_used_for_model_selection`
+ *  means the same records both chose the model (early stopping) and set the
+ *  residual quantile, so no finite-sample guarantee can be claimed. */
+export type ConformalSelectionExposure =
+  | 'val_split_used_for_model_selection'
+  | 'none_declared'
+  | 'unknown';
+
+export type ConformalThresholdUnits =
+  | 'm3_absolute_residual'
+  | 'm3_area_normalized_residual';
+
+/**
+ * Conformal prediction interval as returned by the backend.
+ *
+ * `upper_bound_m3` and `interval_width_m3` are null when the calibration data is
+ * insufficient or the threshold is invalid; a null/absent bound must never be
+ * rendered as an ordinary interval.
+ */
+export interface ConformalInterval {
+  predicted_demand_m3?: number;
+  point_prediction_m3?: number;
+  lower_bound_m3?: number | null;
+  upper_bound_m3?: number | null;
+  interval_width_m3?: number | null;
+  confidence_level?: number;
+  is_critical_stage?: boolean;
+  crop_type?: string | null;
+  coverage_type?: ConformalCoverageType;
+  group_conditional_guarantee?: boolean;
+  calibration_source?: string | null;
+  calibration_sample_size?: number | null;
+  calibration_partition?: string | null;
+  provenance_source?: string | null;
+  calibration_selection_exposure?: ConformalSelectionExposure | string | null;
+  threshold_units?: ConformalThresholdUnits;
+  interval_construction?: string;
+  required_calibration_size?: number | null;
+  area_scale_factor?: number | null;
+  fallback_reason?: string | null;
+  status?: ConformalStatus;
+  guarantee_status?: ConformalGuaranteeStatus;
+  interpretation?: string;
+}
+
 export interface PredictionResponse {
   farmer_id: string | null;
   predicted_water_demand_m3: number;
@@ -218,11 +279,7 @@ export interface PredictionResponse {
   shadow_comparison?: ShadowComparisonDetails | Record<string, unknown> | null;
   shadow_candidate_v3_estimate_m3?: number | null;
   shadow_candidate_v3_comparison?: Record<string, unknown> | null;
-  conformal_interval?: {
-    lower_bound_m3: number;
-    upper_bound_m3: number;
-    confidence_level: number;
-  } | null;
+  conformal_interval?: ConformalInterval | null;
 }
 
 export interface PredictionBatchResponse {

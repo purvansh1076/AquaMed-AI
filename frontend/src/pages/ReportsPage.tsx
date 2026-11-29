@@ -1,12 +1,13 @@
 /**
- * AquaMedi AI — Formal Administrative Reports Page
- * =================================================
- * Enables agricultural officers and water resource departments to review,
- * generate, and export official water allocation and mediation reports.
+ * AquaMedi AI — Water Allocation Report
+ * =====================================
+ * Formal administrative report for reviewing and exporting water allocation
+ * and mediation outcomes. For academic and decision-support use only —
+ * not a legally binding instrument.
  */
 
 import React from 'react';
-import { Download, Printer, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { Download, Printer, CheckCircle2, Info } from 'lucide-react';
 import { useScenario } from '../context/ScenarioContext';
 import { formatWater, formatPercent, capitalize } from '../utils/formatters';
 
@@ -26,12 +27,12 @@ export const ReportsPage: React.FC = () => {
 
     const headers = [
       'Farmer ID',
-      'Crop',
+      'Crop Type',
       'Growth Stage',
       'Requested Demand (m3)',
       'Allocated Water (m3)',
       'Satisfaction (%)',
-      'Status',
+      'Floor Status',
     ];
 
     const rows = allocations.map((a) => [
@@ -41,7 +42,7 @@ export const ReportsPage: React.FC = () => {
       a.predicted_demand_m3.toFixed(1),
       a.allocated_water_m3.toFixed(1),
       (a.satisfaction_ratio * 100).toFixed(1),
-      (a.allocated_water_m3 >= a.minimum_requirement_m3) ? 'Feasible' : 'Deficit',
+      a.allocated_water_m3 >= a.minimum_requirement_m3 ? 'Floor Met' : 'Survival Deficit',
     ]);
 
     const csvContent =
@@ -50,7 +51,10 @@ export const ReportsPage: React.FC = () => {
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
     link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `aqua_medi_official_report_${scenarioResult?.scenario_id || 'sample'}.csv`);
+    link.setAttribute(
+      'download',
+      `aqua_medi_report_${scenarioResult?.scenario_id || 'sample'}.csv`
+    );
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -58,119 +62,163 @@ export const ReportsPage: React.FC = () => {
 
   return (
     <div style={{ maxWidth: '1000px', margin: '0 auto', paddingBottom: '40px' }}>
-      {/* ── Formal Title ── */}
-      <div
-        style={{
-          backgroundColor: '#FFFFFF',
-          border: '1px solid var(--border-default)',
-          borderLeft: '4px solid #12315B',
-          padding: '16px 20px',
-          marginBottom: '20px',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: '12px',
-        }}
-      >
-        <div>
-          <h1 style={{ fontSize: '18px', fontWeight: 700, color: '#12315B', margin: 0 }}>
-            Official Agricultural Water Allocation Report
-          </h1>
-          <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0' }}>
-            Department of Water Resources &amp; Agriculture — Formal Distribution &amp; Mediation Record
-          </p>
-        </div>
-
-        <div style={{ display: 'flex', gap: '8px' }}>
-          <button
-            type="button"
-            onClick={handleExportCSV}
-            className="btn btn-outline btn-sm"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-          >
-            <Download size={14} />
-            <span>Export CSV</span>
-          </button>
-          <button
-            type="button"
-            onClick={handlePrint}
-            className="btn btn-primary btn-sm"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              backgroundColor: '#12315B',
-              borderColor: '#12315B',
-            }}
-          >
-            <Printer size={14} />
-            <span>Print Report</span>
-          </button>
+      {/* Page header */}
+      <div className="page-heading">
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'flex-start',
+            gap: '12px',
+            flexWrap: 'wrap',
+          }}
+        >
+          <div>
+            <h1 className="page-title">Water Allocation Report</h1>
+            <p className="page-description">
+              Administrative record of simulated water allocation and dispute mediation outcome.
+              For academic review and decision-support only.
+            </p>
+          </div>
+          <div style={{ display: 'flex', gap: '8px', flexShrink: 0 }} className="no-print">
+            <button
+              type="button"
+              onClick={handleExportCSV}
+              className="btn btn-outline btn-sm"
+            >
+              <Download size={14} />
+              Export CSV
+            </button>
+            <button
+              type="button"
+              onClick={handlePrint}
+              className="btn btn-primary btn-sm"
+              style={{ backgroundColor: '#12315B', borderColor: '#12315B' }}
+            >
+              <Printer size={14} />
+              Print Report
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* ── Report Metadata Box ── */}
+      {/* Demonstration data notice */}
+      <div className="academic-disclaimer" style={{ marginBottom: '20px' }}>
+        <Info size={14} className="academic-disclaimer-icon" />
+        <span>
+          <strong>Academic demonstration:</strong> All allocation figures below are computed
+          from synthetically generated farmer demand profiles. This document is produced by an
+          academic multi-agent simulation system and does not constitute a legally binding water
+          order or government record.
+        </span>
+      </div>
+
+      {/* Executive Summary */}
       <div
         style={{
           backgroundColor: '#FFFFFF',
           border: '1px solid var(--border-default)',
-          padding: '20px',
           marginBottom: '20px',
         }}
       >
-        <div style={{ borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px', marginBottom: '16px' }}>
-          <h2 style={{ fontSize: '14px', fontWeight: 700, color: '#12315B', textTransform: 'uppercase', letterSpacing: '0.4px', margin: 0 }}>
-            Executive Allocation Summary
+        <div
+          style={{
+            padding: '14px 18px',
+            backgroundColor: '#F5F7F9',
+            borderBottom: '1px solid var(--border-default)',
+          }}
+        >
+          <h2
+            style={{
+              fontSize: '13px',
+              fontWeight: 700,
+              color: '#12315B',
+              textTransform: 'uppercase',
+              letterSpacing: '0.4px',
+              margin: 0,
+            }}
+          >
+            Executive Summary
           </h2>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
+        <div
+          style={{
+            padding: '20px',
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+            gap: '16px',
+          }}
+        >
           <div>
-            <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>RECORD ID / SCENARIO</div>
-            <div style={{ fontSize: '14px', fontWeight: 700, color: '#12315B', marginTop: '2px' }}>
-              {scenarioResult?.scenario_id || 'DEMO-ALLOCATION-2026'}
+            <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>
+              Scenario ID
+            </div>
+            <div
+              style={{
+                fontSize: '14px',
+                fontWeight: 700,
+                color: '#12315B',
+                marginTop: '2px',
+                fontFamily: 'monospace',
+              }}
+            >
+              {scenarioResult?.scenario_id || 'No scenario loaded'}
             </div>
           </div>
 
           <div>
-            <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>COMMAND AREA SUPPLY</div>
-            <div style={{ fontSize: '14px', fontWeight: 700, color: '#176B45', marginTop: '2px' }}>
-              {formatWater(scenarioResult?.available_water_m3 ?? 6000)}
+            <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>
+              Canal Supply
             </div>
-          </div>
-
-          <div>
-            <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>TOTAL DEMAND REQUESTED</div>
             <div style={{ fontSize: '14px', fontWeight: 700, color: '#263445', marginTop: '2px' }}>
-              {formatWater(scenarioResult?.total_demand_m3 ?? 7200)}
+              {formatWater(scenarioResult?.available_water_m3 ?? 0)}
             </div>
           </div>
 
           <div>
-            <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>ALLOCATION METHOD</div>
+            <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>
+              Aggregate Demand
+            </div>
+            <div style={{ fontSize: '14px', fontWeight: 700, color: '#263445', marginTop: '2px' }}>
+              {formatWater(scenarioResult?.total_demand_m3 ?? 0)}
+            </div>
+          </div>
+
+          <div>
+            <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>
+              Allocation Method
+            </div>
             <div style={{ fontSize: '14px', fontWeight: 700, color: '#12315B', marginTop: '2px' }}>
-              {capitalize(scenarioResult?.initial_allocation?.allocation_method || 'GLOP Linear Programming')}
+              {capitalize(
+                scenarioResult?.initial_allocation?.allocation_method || 'GLOP Linear Programming'
+              )}
             </div>
           </div>
 
           <div>
-            <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>JAIN'S FAIRNESS INDEX</div>
+            <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>
+              Jain's Fairness Index
+            </div>
             <div style={{ fontSize: '14px', fontWeight: 700, color: '#176B45', marginTop: '2px' }}>
-              {scenarioResult?.final_decision?.fairness_score?.toFixed(4) || '0.9650'} / 1.0
+              {scenarioResult?.final_decision?.fairness_score?.toFixed(4) || '—'}
             </div>
           </div>
 
           <div>
-            <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>AGREEMENT STATUS</div>
+            <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>
+              Mediation Outcome
+            </div>
             <div style={{ fontSize: '14px', fontWeight: 700, color: '#176B45', marginTop: '2px' }}>
-              {capitalize(scenarioResult?.negotiation?.agreement_status || 'Consensus Achieved')}
+              {capitalize(
+                scenarioResult?.negotiation?.agreement_status || 'Not available'
+              )}
             </div>
           </div>
         </div>
       </div>
 
-      {/* ── Table of Detailed Farmer Allocations ── */}
+      {/* Allocation Table */}
       <div
         style={{
           backgroundColor: '#FFFFFF',
@@ -178,9 +226,22 @@ export const ReportsPage: React.FC = () => {
           marginBottom: '20px',
         }}
       >
-        <div style={{ padding: '14px 18px', backgroundColor: '#F5F7F9', borderBottom: '1px solid var(--border-default)' }}>
-          <h3 style={{ fontSize: '13px', fontWeight: 700, color: '#12315B', margin: 0 }}>
-            Farmer Allocation Schedule &amp; Concessions
+        <div
+          style={{
+            padding: '14px 18px',
+            backgroundColor: '#F5F7F9',
+            borderBottom: '1px solid var(--border-default)',
+          }}
+        >
+          <h3
+            style={{
+              fontSize: '13px',
+              fontWeight: 700,
+              color: '#12315B',
+              margin: 0,
+            }}
+          >
+            Farmer Allocation Schedule
           </h3>
         </div>
 
@@ -193,36 +254,58 @@ export const ReportsPage: React.FC = () => {
                 <th>Growth Stage</th>
                 <th style={{ textAlign: 'right' }}>Requested (m³)</th>
                 <th style={{ textAlign: 'right' }}>Allocated (m³)</th>
-                <th style={{ textAlign: 'right' }}>Fulfillment (%)</th>
-                <th>Status</th>
+                <th style={{ textAlign: 'right' }}>Fulfilment</th>
+                <th>Floor Status</th>
               </tr>
             </thead>
             <tbody>
               {(scenarioResult?.initial_allocation?.allocations || []).length > 0 ? (
                 scenarioResult!.initial_allocation!.allocations.map((a) => (
                   <tr key={a.farmer_id}>
-                    <td style={{ fontWeight: 600, color: '#12315B' }}>{a.farmer_id}</td>
+                    <td style={{ fontWeight: 600, color: '#12315B', fontFamily: 'monospace' }}>
+                      {a.farmer_id}
+                    </td>
                     <td>{capitalize(a.crop)}</td>
                     <td>{capitalize(a.growth_stage)}</td>
-                    <td style={{ textAlign: 'right' }}>{formatWater(a.predicted_demand_m3)}</td>
-                    <td style={{ textAlign: 'right', fontWeight: 600, color: '#176B45' }}>
+                    <td style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+                      {formatWater(a.predicted_demand_m3)}
+                    </td>
+                    <td
+                      style={{
+                        textAlign: 'right',
+                        fontWeight: 600,
+                        color: '#176B45',
+                        fontVariantNumeric: 'tabular-nums',
+                      }}
+                    >
                       {formatWater(a.allocated_water_m3)}
                     </td>
-                    <td style={{ textAlign: 'right' }}>
+                    <td style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
                       {formatPercent(a.satisfaction_ratio)}
                     </td>
                     <td>
-                      <span className="status-badge-adequate">
-                        <CheckCircle2 size={11} />
-                        Approved
-                      </span>
+                      {a.allocated_water_m3 >= a.minimum_requirement_m3 ? (
+                        <span className="status-badge-adequate">
+                          <CheckCircle2 size={11} />
+                          Floor met
+                        </span>
+                      ) : (
+                        <span className="status-badge-shortage">Survival deficit</span>
+                      )}
                     </td>
                   </tr>
                 ))
               ) : (
                 <tr>
-                  <td colSpan={7} style={{ textAlign: 'center', padding: '20px', color: 'var(--text-muted)' }}>
-                    No active scenario loaded. Launch or configure a scenario to view official records.
+                  <td
+                    colSpan={7}
+                    style={{
+                      textAlign: 'center',
+                      padding: '28px',
+                      color: 'var(--text-muted)',
+                    }}
+                  >
+                    No scenario loaded. Run a scenario to generate allocation records.
                   </td>
                 </tr>
               )}
@@ -231,27 +314,28 @@ export const ReportsPage: React.FC = () => {
         </div>
       </div>
 
-      {/* ── Sign-off and Verification Footer ── */}
+      {/* Footer */}
       <div
         style={{
           backgroundColor: '#FFFFFF',
           border: '1px solid var(--border-default)',
-          padding: '16px 20px',
+          borderLeft: '4px solid #176B45',
+          padding: '12px 16px',
+          fontSize: '12px',
+          color: 'var(--text-muted)',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
           flexWrap: 'wrap',
-          gap: '12px',
-          fontSize: '12px',
-          color: 'var(--text-muted)',
+          gap: '8px',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <ShieldCheck size={18} style={{ color: '#176B45' }} />
-          <span>Verified under Water Distribution Act &amp; Agricultural Multi-Agent Consensus Protocol</span>
+        <div>
+          <strong style={{ color: '#12315B' }}>AquaMedi AI</strong> — Academic Decision-Support
+          System. Allocations computed by OR-Tools GLOP + FAO-56. Simulation data only.
         </div>
         <div>
-          Official System Timestamp: <strong>{new Date().toLocaleDateString('en-IN')}</strong>
+          Generated: <strong>{new Date().toLocaleDateString('en-IN')}</strong>
         </div>
       </div>
     </div>

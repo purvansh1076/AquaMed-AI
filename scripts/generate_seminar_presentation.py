@@ -195,8 +195,8 @@ def create_deck():
             ("Four Primary Methodological Pillars", True, 16, 10),
             ("1. Scientific Precision Crop Water Modeling:", True, 14, 4),
             ("   Predict parcel-level net crop water evapotranspiration using gradient-boosted decision trees (XGBoost) benchmarked against classical FAO-56 Penman-Monteith physics.", False, 13, 8),
-            ("2. Distribution-Free Uncertainty Quantification:", True, 14, 4),
-            ("   Provide rigorous finite-sample confidence intervals via inductive split conformal prediction to protect farmers against under-allocation risks.", False, 13, 8),
+            ("2. Empirically Calibrated Uncertainty Quantification:", True, 14, 4),
+            ("   Provide empirically calibrated prediction intervals via inductive split conformal prediction, so every estimate carries a measured margin rather than a certified guarantee.", False, 13, 8),
             ("3. Equitable Water Resource Optimization:", True, 14, 4),
             ("   Formulate and solve a constrained multi-objective Linear Programming problem (Google OR-Tools GLOP) that enforces tail-end fairness, minimum subsistence, and canal capacity.", False, 13, 8),
             ("4. Automated Multi-Agent Dispute Mediation:", True, 14, 4),
@@ -297,7 +297,7 @@ def create_deck():
         "Data Engineering",
         [
             ("Strict Three-Way Partitioning Protocol", True, 16, 8),
-            ("• Master Dataset: N = 3,601 records calibrated to semi-arid Godavari basin parameters across 5 regional crops and 3 dominant soil types.", False, 13, 6),
+            ("• Master Dataset: N = 3,000 records calibrated to semi-arid Godavari basin parameters across 5 regional crops and 3 dominant soil types.", False, 13, 6),
             ("• Training Partition: N = 2,700 (75.0%) — used solely for tree building and gradient descent.", False, 13, 6),
             ("• Calibration Partition: N = 450 (12.5%) — reserved exclusively for conformal prediction non-conformity calibration.", False, 13, 6),
             ("• Held-Out Evaluation Test Set: N = 451 (12.5%) — completely untouched during model training and calibration.", False, 13, 8),
@@ -364,12 +364,12 @@ def create_deck():
     # SLIDE 11: Conformal Prediction: Uncertainty Quantification
     # ----------------------------------------------------
     add_two_column_slide(
-        "Conformal Prediction: Distribution-Free Uncertainty",
+        "Conformal Prediction: Empirically Calibrated Uncertainty",
         "Statistical Learning",
         [
             ("Why Conformal Prediction for Irrigation Decisions?", True, 16, 8),
             ("• The Danger of Point Predictions: Recommending a single volume without uncertainty risks crop failure during extreme weather anomalies.", False, 13, 6),
-            ("• Distribution-Free Guarantee: Standard Gaussian assumptions fail in skewed microclimates. Conformal prediction provides mathematically proven coverage without distributional assumptions:", False, 13, 4),
+            ("• Empirical Calibration: Standard Gaussian assumptions fail in skewed microclimates. Split conformal prediction provides a construction whose theory needs exchangeable, untouched calibration data. Our calibration split also performed early stopping, so we report a measured target rather than a proven guarantee:", False, 13, 4),
             ("   P(Y_{n+1} ∈ C(X_{n+1})) ≥ 1 - α", True, 14, 8),
             ("Inductive Split Conformal Prediction Algorithm", True, 15, 6),
             ("1. Fit point predictor μ̂ on training partition (N = 2,700).\n2. Compute non-conformity scores on calibration set (N = 450):\n   R_i = |Y_i - μ̂(X_i)|\n3. Derive critical empirical quantile q̂ at level 1 - α (α = 0.10 for 90% coverage):\n   q̂ = Quantile(R₁...Rₙ; ⌈(n+1)(1-α)⌉ / n)\n4. Form prediction interval C(X) = [μ̂(X) - q̂, μ̂(X) + q̂].", False, 12, 0)
@@ -391,11 +391,11 @@ def create_deck():
         "Statistical Verification",
         [
             ("Calibration Quantile Derivation & Area Scaling", True, 16, 8),
-            ("• Empirical Validation Quantile: q̂ = 45.6798 m³ ≈ 45.68 m³\n  (Computed on N = 450 calibration residuals).", False, 13, 6),
+            ("• Empirical Validation Quantile: exact s_(406) = 44.583988 m³; interpolated 44.676646 m³\n  (N = 450 calibration residuals; artifact records 45.68 m³ — a conservative transcription error).", False, 13, 6),
             ("• Parcel Heteroscedasticity Scaling Factor s(A):\n  Variance scales with farm area A. Conformal predictor applies:\n  s(A) = 0.8 + 0.2 × min(5.0, max(0.5, A))", False, 13, 6),
             ("• Benchmark Prediction Interval (Sugarcane 3.5 ha):\n  s(3.5) = 0.8 + (0.2 × 3.5) = 1.50\n  Margin Δ = 45.68 × 1.50 = 68.52 m³/day\n  C(X) = [221.38 - 68.52, 221.38 + 68.52] = [152.86, 289.90] m³/day", True, 13, 8),
             ("Held-Out Test Set Coverage Verification (N = 451)", True, 15, 6),
-            ("• Target Confidence Level: 90.00% (α = 0.10)\n• Covered Test Samples: 408 / 451\n• Empirical Coverage Achieved: 90.47% (PASSED)", True, 13, 0)
+            ("• Target Confidence Level: 90.00% (α = 0.10)\n• Unscaled coverage: 407 / 451 = 90.24%\n• Area-scaled (served): 439 / 451 = 97.34%\n• Status: measured, no guarantee claimed", True, 13, 0)
         ],
         right_image=os.path.join(screenshots_dir, "09_ml_predictions_xgboost_desktop.png")
     )
@@ -656,7 +656,7 @@ def create_deck():
 
     bullets25 = [
         "1. Unified Multidisciplinary Pipeline: Successfully bridges agronomic physics (FAO-56), statistical ML (XGBoost), operations research (OR-Tools), and multi-agent systems.",
-        "2. Rigorous Uncertainty & Integrity: Validated R² = 0.9699, resolved booster unpickling bias, and proved 90.47% conformal interval coverage.",
+        "2. Rigorous Uncertainty & Integrity: Validated R² = 0.9699, resolved booster unpickling bias, and measured 90.24% / 97.34% conformal interval coverage (empirical, no guarantee claimed).",
         "3. Production-Quality Engineering: Verified 840 backend pytest tests, 82 frontend vitest tests, and sub-15ms LP optimization.",
         "4. Future Roadmap: Integration with Sentinel-2 satellite NDVI imagery, IoT telemetry gateways, and hydrodynamic Saint-Venant hydraulic flow modeling.",
         "\nThank you! Questions and Technical Viva Discussion are welcomed."

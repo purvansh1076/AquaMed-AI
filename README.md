@@ -1,362 +1,303 @@
-# AquaMediAI
+# AquaMedi AI
 
-> **Explainable AI Agricultural Water-Sharing Dispute Mediation & Decision Platform (Research Prototype)**  
-> *3rd-year BTech CSE project — synthetic-data research prototype, not a production system*
+> **Explainable AI Agricultural Water-Sharing Dispute Mediation & Decision-Support System**  
+> *Third-Year B.Tech Computer Science & Engineering Final Project — Academic Research & Decision-Support Prototype*
 
----
-
-## Limitations (read first)
-
-- All data is **synthetic**; there is no real-farmer validation yet.
-- ML models are surrogates of the FAO-56 agronomic formula for fast scenario evaluation.
-- No government deployment, no production SLA, no independent audit.
-- Remote sensing and weather fallbacks are simulated, not live satellite/IMD feeds.
-
-## 1. Problem Statement & Overview
-
-Agricultural water scarcity and rotational canal distribution frequently precipitate acute disputes among regional farming communities. Traditional administrative water rationing often lacks transparency, struggles to accommodate asymmetric crop sensitivities and irrigation timing constraints, and offers farmers little insight into why specific allocation decisions were made.
-
-**AquaMediAI** is an academic research prototype (3rd-year BTech CSE) for explainable AI agricultural water-sharing dispute mediation, built entirely on synthetic data:
-1. Predict crop water demand with high precision from agronomic and environmental parameters using a production-hardened **XGBoost Regressor** ($R^2 = 0.9699$, $\text{MAE} = 18.63\text{ m}^3$).
-2. Deliver **Frictionless Farmer Access**: 1-click guest access without login credentials, presenting plain-language recommendations across 4 regional languages (**English**, **Hindi**, **Gujarati**, and **Marathi**).
-3. Provide **Secure Agricultural Expert Access**: Role-based access control (RBAC), cryptographically salted PBKDF2 password hashing, brute-force rate-limiting, and deep analytical dashboards.
-4. Represent individual farmers via autonomous **Digital Twin Agents** that model utility, urgency, crop stress, and scheduling flexibility.
-5. Automatically identify resource shortages and canal capacity conflicts via an algorithmic rule engine.
-6. Solve multi-farmer constrained water allocation via **Linear Programming (LP)** using Google OR-Tools.
-7. Mediate regional disputes through an iterative **Nash Bargaining Negotiation** protocol.
-8. Provide transparent, human-auditable explanations using **SHAP (SHapley Additive exPlanations)**.
+[![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12-blue.svg)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.119+-009688.svg)](https://fastapi.tiangolo.com/)
+[![React](https://img.shields.io/badge/React-18%2F19%20TypeScript-61DAFB.svg)](https://react.dev/)
+[![XGBoost](https://img.shields.io/badge/XGBoost-v2.1+-EB5424.svg)](https://xgboost.readthedocs.io/)
+[![Google OR-Tools](https://img.shields.io/badge/OR--Tools-GLOP%20LP-4285F4.svg)](https://developers.google.com/optimization)
+[![SHAP](https://img.shields.io/badge/SHAP-TreeExplainer-red.svg)](https://shap.readthedocs.io/)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 ---
 
-## 2. Important Disclaimers & Model Integrity
+## Academic & Scientific Disclosures (Read First)
 
-> [!IMPORTANT]
-> **Production Model Lock**: The production inference engine is locked exclusively to **XGBoost 2.0** ($R^2 = 0.9699$, $\text{MAE} = 18.6313\text{ m}^3$, $\text{RMSE} = 29.2661\text{ m}^3$). All operational runtime selectors and user flows execute using XGBoost. The Random Forest model artifact (`rf_model.joblib`) is preserved on disk purely as a historical benchmark and is disabled from production selection.
-> 
-> **Synthetic Agronomic Grounding**: Operational scenarios and training data are generated algorithmically using the standard **FAO-56 Irrigation and Drainage methodology** (Penman-Monteith reference evapotranspiration $ET_0$, crop coefficients $K_c$, and soil water-holding capacities). No private farmer telemetry or confidential state water authority data is stored or exposed.
-
----
-
-## 3. Key System Features & Portal Roles
-
-### A. Frictionless Farmer Access (1-Click Guest Access)
-- **Zero Credentials Needed**: Farmers click **"Continue as Farmer"** on the Welcome Portal to immediately access the Farmer Dashboard.
-- **Plain-Language Advisory**: Replaces technical ML/LP jargon with intuitive badges (e.g. *"Sufficient Water Available"*, *"Recommended Water: 120 m³"*).
-- **Multilingual Support**: Fully localized in **English** (`en`), **Hindi** (`hi`), **Gujarati** (`gu`), and native **Marathi** (`mr`).
-- **Strict Role-Based Sandboxing**: Guest farmer sessions cannot access administrative, scenario-execution, or conflict-resolution endpoints (server-side HTTP 403 Forbidden).
-
-### B. Authenticated Agricultural Expert Access
-- **Expert Login**: Extension officers, canal engineers, and agronomists authenticate via `/expert-login`.
-- **Environment-Provisioned Account**: Configured securely via `EXPERT_DEFAULT_EMAIL` and `EXPERT_DEFAULT_PASSWORD` in `backend/.env` (no hardcoded credentials embedded in frontend).
-- **Security & Rate Limiting**: Passwords hashed with **PBKDF2-HMAC-SHA256** (100,000 iterations); progressive brute-force lockout after 5 consecutive failed attempts (15-minute lock).
-- **Advanced Engineering Controls**: Full access to OR-Tools GLOP solver logs, Nash bargaining rounds, TreeSHAP force plots, and manual scenario execution.
-
-### C. Core Intelligence & Optimization Engines
-- **Machine Learning Demand Prediction**: Production **XGBoost Regressor** trained on 22 engineered agronomic features.
-- **Farmer Digital Twin Agents**: Multi-attribute utility functions (water deficit penalty, timing satisfaction, crop stress vulnerability, and concession flexibility).
-- **Conflict Detection Engine**: Algorithmic rule engine classifying structural deficits and operational clashes into 5 distinct conflict types.
-- **Constraint-Based LP Optimization**: Google OR-Tools GLOP solver maximizing total utility and Jain's Fairness Index subject to canal flow constraints, with graceful relaxed and proportional fallback chains.
-- **Multi-Agent Mediated Negotiation**: Automated mediator coordinating bilateral and multilateral concessions towards Pareto-efficient Nash Bargaining equilibria.
-- **Explainability Layer**: Local explanation engine generating feature attribution scores via **TreeSHAP**, translated into regional language explanations.
+- **Synthetic Data Grounding:** Operational training observations (3,000 samples) were generated synthetically using the standard **FAO-56 Penman-Monteith methodology** perturbed with controlled Gaussian noise. No physical in-situ IoT moisture probes or canal telemetry sensors were deployed.
+- **ML Surrogate Role:** The XGBoost model serves as a high-speed computational surrogate ($R^2 = 0.9699$, $\text{MAE} = 18.63\text{ m}^3/\text{day}$) of complex soil-crop-water interactions to enable sub-second optimization loops.
+- **Empirically Calibrated Uncertainty:** Conformal prediction intervals ($[102.5, 221.2]\text{ m}^3/\text{day}$ at 90% confidence) are empirically calibrated on the validation split; they do not claim a formal distribution-free finite-sample guarantee due to validation split early-stopping parameter selection and heuristic area scaling ($1.3\times$).
+- **Decision-Support Scope:** AquaMedi AI is an **advisory decision-support platform** for irrigation extension officers and water management boards. It does not actuate physical electro-mechanical canal sluice gates.
+- **Demonstration Pages:** Crop Health imagery and canopy stress records are displayed as static demonstration records to illustrate UI integration; no live satellite ingestion pipeline is connected.
 
 ---
 
-## 4. System Architecture
+## 1. Problem Statement
+
+In semi-arid agrarian basins (such as Ahmednagar and the Godavari-Krishna canal commands of Maharashtra, India), seasonal water scarcity frequently precipitates severe disputes among upstream and downstream farmers. Traditional rotational rationing (Warabandi) suffers from:
+1. **Asymmetric Inequity:** Head-reach farmers often over-extract canal water, leaving tail-end farmers with acute moisture deficits and crop failure.
+2. **Rigid Inflexibility:** Fixed administrative schedules fail to account for differing crop growth stages, variable soil water-holding capacities, or localized heatwaves.
+3. **Black-Box Decision-Making:** Farmers receive arbitrated rationing decisions without transparent explanations, breeding distrust and non-compliance.
+
+---
+
+## 2. Proposed Solution: The AquaMedi AI Pipeline
+
+AquaMedi AI introduces a transparent, three-tier computational intelligence pipeline:
 
 ```
-                                  ┌───────────────────────────────────────────────┐
-                                  │       FAO-56 Synthetic Data Generator         │
-                                  └──────────────────────┬────────────────────────┘
-                                                         │
-                                                         ▼
-                                  ┌───────────────────────────────────────────────┐
-                                  │       Production XGBoost Demand Model         │
-                                  │       (Locked: R²=0.9699, MAE=18.63 m³)       │
-                                  └──────────────────────┬────────────────────────┘
-                                                         │
-                                                         ▼
-                                  ┌───────────────────────────────────────────────┐
-                                  │          Farmer Digital Twin Agents           │
-                                  │     (Utility, Urgency, Flexibility Score)     │
-                                  └──────────────────────┬────────────────────────┘
-                                                         │
-                                                         ▼
-                                  ┌───────────────────────────────────────────────┐
-                                  │           Conflict Detection Engine           │
-                                  │    (Resource Shortage, Window Clashes, etc.)  │
-                                  └──────────────────────┬────────────────────────┘
-                                                         │
-                                                         ▼
-                                  ┌───────────────────────────────────────────────┐
-                                  │      OR-Tools GLOP Linear Programming         │
-                                  │       (Optimal Initial Water Allocation)      │
-                                  └──────────────────────┬────────────────────────┘
-                                                         │
-                                                         ▼
-                                  ┌───────────────────────────────────────────────┐
-                                  │     Multi-Agent Nash Bargaining Mediator      │
-                                  │         (Iterative Consensus Search)          │
-                                  └──────────────────────┬────────────────────────┘
-                                                         │
-                                                         ▼
-                                  ┌───────────────────────────────────────────────┐
-                                  │            SHAP Explainability Layer          │
-                                  │    (Multilingual: English, Hindi, Guj, Mar)   │
-                                  └──────────────────────┬────────────────────────┘
-                                                         │
-                                                         ▼
-                                  ┌───────────────────────────────────────────────┐
-                                  │        Role-Based FastAPI REST API (RBAC)     │
-                                  │     [Farmer Guest / Authenticated Expert]     │
-                                  └──────────────────────┬────────────────────────┘
-                                                         │
-                                                         ▼
-                                  ┌───────────────────────────────────────────────┐
-                                  │    React 19 Frontend (nsw)   │
-                                  │       [Welcome Portal | Farmer | Expert]      │
-                                  └───────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           AQUAMEDI AI PIPELINE                              │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  1. Machine Learning Demand Inference (XGBoost Regressor)                  │
+│     Predicts parcel-scale water demand (m³/day) across 22 agronomic inputs. │
+│     Wrapped in 90% empirical split-conformal prediction intervals.          │
+│     Decomposed via SHAP TreeExplainer for additive feature attribution.     │
+│                                      ▼                                      │
+│  2. Constrained Resource Optimization (Google OR-Tools GLOP)                │
+│     Solves Linear Programming water allocation balancing supply, canal      │
+│     capacities (H1), non-negativity (H2), and crop survival minimums (H3).  │
+│     Maximizes allocation equity (Jain's Fairness Index & Gini Coefficient). │
+│                                      ▼                                      │
+│  3. Multi-Agent Dispute Mediation (Game-Theoretic Negotiation)              │
+│     Instantiates autonomous Farmer Digital Twin Agents with BATNA bounds.   │
+│     Executes Monotonic Concession Protocol converging to Pareto agreements. │
+└─────────────────────────────────────────────────────────────────────────────┘
 ```
+
+---
+
+## 3. Key System Capabilities
+
+### A. Frictionless Farmer Portal (Non-Technical Access)
+- **1-Click Guest Access:** Farmers access the portal immediately without passwords or complex registration.
+- **Plain-Language Advisory:** Translates complex cubic-meter allocations into practical badges (*"Sufficient Water Available"*, *"Recommended Run Time: 4 Hours"*).
+- **Multilingual Support:** Localized in **English**, **Hindi**, **Gujarati**, and native **Marathi** (`mr`).
+- **Custom Farm Calculator:** Interactive form allowing farmers to test irrigation requirements under custom weather and soil conditions.
+
+### B. Agricultural Expert Command Center (Authenticated)
+- **Role-Based Access Control (RBAC):** Cryptographically secured with PBKDF2-HMAC-SHA256 password hashing and JWT sessions.
+- **Linear Programming Allocation Dashboard:** Visualizes aggregate demand vs. canal capacity, supply deficit percentage, and constraint verification grids.
+- **Fairness Trajectory Monitoring:** Live charts tracking Jain's Fairness Index and Gini coefficient convergence across negotiation rounds.
+- **TreeSHAP Explainability Waterfall:** Decomposes the statistical contribution of each agronomic feature relative to the baseline ($214.18\text{ m}^3$).
+
+### C. Live Component Boundaries
+| Interface Page | Underlying Technology | Nature of Output |
+|---|---|---|
+| **Custom Farm Predictor** (`/predictions`) | XGBoost Regressor (`xgb_model.joblib`) | **Live ML Inference** |
+| **Conformal Interval** (`/predictions`) | Split Conformal Calibration ($q = 59.35\text{ m}^3$) | **Empirical Uncertainty** |
+| **Feature Waterfall** (`/explainability`) | SHAP TreeExplainer ($E[f(X)] = 214.18\text{ m}^3$) | **Feature Attribution** |
+| **Irrigation Advisory** (`/irrigation-advisory`) | FAO-56 Penman-Monteith ($ET_c = ET_0 \times K_c$) | **Deterministic Formula** |
+| **Crop Health** (`/crop-health`) | Agronomic Reference Datasets | **Static Demonstration** |
+| **Water Allocation** (`/allocation`) | Google OR-Tools GLOP | **Linear Programming (LP)** |
+| **Dispute Negotiation** (`/negotiation`) | Monotonic Concession Protocol | **Multi-Agent Game Theory** |
+
+---
+
+## 4. Machine Learning & Statistical Modeling
+
+### Model Specifications
+- **Algorithm:** Extreme Gradient Boosted Decision Tree Regressor (`xgboost.XGBRegressor`).
+- **Hyperparameters:** `n_estimators=300`, `learning_rate=0.05`, `max_depth=6`, `subsample=0.8`, `colsample_bytree=0.8`, `reg_alpha=0.1`, `reg_lambda=1.0`, `early_stopping_rounds=20`.
+- **Booster Structure:** The serialized booster (`xgb_model.joblib`, 576 KB) contains **141 compiled decision trees**; early stopping terminated training after validation loss converged at **`best_iteration = 120`**. Default inference evaluates the optimal 121 trees.
+- **Evaluation Metrics (Held-Out Test Set, $N=451$):**
+  - **$R^2 = 0.9699$** (96.99% variance explained)
+  - **$\text{MAE} = 18.63\text{ m}^3/\text{day}$**
+  - **$\text{RMSE} = 29.27\text{ m}^3/\text{day}$**
+- **Inference Latency:** Raw C-level tree traversal executes in **~0.33 ms** (end-to-end Python validation, feature engineering, and interval pipeline: **~9 ms**).
+- **Runtime Deployment Rationale:** Random Forest achieved slightly lower MAE ($17.49\text{ m}^3$) but required a 16.34 MB artifact (28× larger). XGBoost was selected for production because of its 576 KB footprint, sub-millisecond C inference, regularized handling of drought scarcity residuals, and native TreeSHAP integration.
+
+### The 22-Dimensional Feature Space
+1. **Base Agronomic (13):** `farm_area_hectares`, `et0_mm_per_day`, `kc_value`, `etc_mm_per_day`, `soil_whc_mm_per_m`, `preferred_start_hour`, `irrigation_window_hours`, `flexibility_score`, `urgency_score`, `crop_stress_index`, `temperature_celsius`, `humidity_percent`, `rainfall_mm`.
+2. **Encoded Categoricals (4):**
+   - `crop_type` (One-Hot Encoded, **8 crops**): Cotton, Groundnut, Maize, Rice, Soybean, Sugarcane, Sunflower, Wheat.
+   - `soil_type` (One-Hot Encoded, **5 soils**): Clay, Clay-Loam, Loam, Sandy, Silt.
+   - `growth_stage` (Ordinal Encoded, **5 stages**): Germination (0), Vegetative (1), Flowering (2), Maturity (3), Harvest (4).
+   - `season` (One-Hot Encoded, **3 seasons**): Kharif, Rabi, Zaid.
+3. **Engineered Domain Interactions (5):**
+   - `area_x_etc`: Direct volumetric demand scaling ($ha \times mm \propto m^3$).
+   - `urgency_x_stress`: Non-linear compound index of imminent crop wilting risk.
+   - `et0_x_kc`: Explicit physical crop evapotranspiration forcing.
+   - `rain_deficit`: $\max(0, etc - rainfall)$ isolating unmet atmospheric demand.
+   - `flexibility_window`: Flexibility score $\times$ available delivery window length.
 
 ---
 
 ## 5. Technology Stack
 
-| Domain | Technology / Library | Purpose |
-| :--- | :--- | :--- |
-| **Backend Framework** | FastAPI (0.119+), Uvicorn | High-performance ASGI REST API |
-| **Security & Auth** | PBKDF2-HMAC-SHA256, RFC 7519 HS256, RateLimiter | Cryptographic auth, JWT sessions, brute-force defense |
-| **Validation & Settings** | Pydantic v2, Pydantic-Settings | Typed configuration and request/response validation |
-| **Database & ORM** | SQLAlchemy 2, Alembic, PostgreSQL | Relational storage for users, agreements & scenario runs |
-| **Machine Learning** | XGBoost (2.1+ / 3.4+), scikit-learn, joblib | Production water demand regression and encoders |
-| **Explainability** | SHAP (TreeExplainer) | Shapley additive feature attribution |
-| **Mathematical Optimization** | Google OR-Tools (GLOP Linear Solver), SciPy | Constrained water-allocation optimization |
-| **Data Processing** | NumPy, Pandas | Agronomic data manipulation and feature matrices |
-| **Frontend Framework** | React 19, TypeScript, Vite 8 | Reactive component architecture and production build |
-| **Frontend Routing & UI** | React Router 7, Lucide React, Recharts | Navigation, government iconography, and interactive data charts |
-| **Internationalization** | Custom Context Engine | Multi-language translation (EN, HI, GU, MR) |
-| **Testing** | pytest, pytest-asyncio, Vitest | Backend unit/RBAC tests and frontend test suites |
-| **Containerization** | Docker, Docker Compose | Containerized database and backend deployment |
+| Layer | Technologies | Purpose |
+|---|---|---|
+| **Backend Framework** | FastAPI (0.119+), Uvicorn | High-performance asynchronous REST API |
+| **Machine Learning** | XGBoost 2.1+, scikit-learn, joblib | Production demand regression and fitted encoders |
+| **Explainability** | SHAP (`shap.TreeExplainer`) | Additive Shapley feature attribution |
+| **Optimization** | Google OR-Tools (GLOP Solver), SciPy | Constrained Linear Programming water allocation |
+| **Authentication & RBAC** | PBKDF2-HMAC-SHA256, PyJWT (HS256) | Salted password hashing, JWT bearer tokens, brute-force limits |
+| **Data & Validation** | Pydantic v2, Pandas, NumPy | Schema enforcement and matrix transformation |
+| **Database & ORM** | SQLAlchemy 2, PostgreSQL (Optional) | Relational persistence for agreements and audit logs |
+| **Frontend Framework** | React 18/19, TypeScript 5, Vite 8 | Component architecture and fast client builds |
+| **Styling & UI** | CSS3 Design Tokens (`ai-enhancements.css`) | Institutional government aesthetic, responsive layout |
+| **Data Visualization** | Recharts, Lucide React | Allocation charts, SHAP waterfalls, fairness trajectories |
+| **Testing** | pytest, pytest-asyncio, Vitest | Backend unit/RBAC tests and frontend UI test suites |
 
 ---
 
 ## 6. Repository Structure
 
-```
-aquamedi-ai/
-├── backend/                        # FastAPI Backend Application
+```text
+AquaMed-AI/
+├── README.md                                  # Primary Project Documentation
+├── LICENSE                                    # MIT Open-Source License
+├── requirements.txt                           # Root Python dependencies proxy
+├── docker-compose.yml                         # Containerized database & backend config
+├── render.yaml                                # Cloud deployment blueprint
+│
+├── backend/                                   # FastAPI Backend Application
 │   ├── app/
-│   │   ├── main.py                 # FastAPI app instance, CORS & router registration
-│   │   ├── config.py               # Security, auth, and pipeline settings
-│   │   ├── database.py             # SQLAlchemy synchronous engine & sessionmaker
-│   │   ├── core/
-│   │   │   └── security.py         # PBKDF2 hashing, JWT creation/decoding, rate limiter
-│   │   ├── agents/                 # FarmerAgent, DigitalTwin, and factory
-│   │   ├── allocation/             # OR-Tools GLOP Linear Programming allocator
-│   │   ├── api/                    # REST routers (/auth, /scenarios, /predictions, /health)
-│   │   │   ├── auth.py             # Guest sessions, expert login, /me, /logout
-│   │   │   ├── deps.py             # Server-side RBAC guards (require_expert, require_farmer_or_expert)
-│   │   │   ├── scenario_routes.py  # Secured scenario and simulation routes
-│   │   │   └── health.py           # Pipeline readiness probe
-│   │   ├── conflict/               # Conflict detector and severity evaluator
-│   │   ├── explainability/         # SHAP explainer and natural language templates
-│   │   ├── ml/                     # Data generator, feature engineering, predictor
-│   │   ├── models/                 # SQLAlchemy ORM models (User, Agreement, Scenario)
-│   │   ├── negotiation/            # Mediator and Nash bargaining protocol
-│   │   ├── schemas/                # Pydantic API schemas (Auth, Prediction, Scenario)
-│   │   ├── services/               # ScenarioService pipeline orchestration
-│   │   └── utils/                  # Helper utilities and math functions
+│   │   ├── main.py                            # FastAPI entry point & CORS configuration
+│   │   ├── config.py                          # Environment settings & JWT parameters
+│   │   ├── api/                               # REST endpoints (/predictions, /allocations, /auth)
+│   │   ├── ml/                                # XGBoost predictor, feature pipeline, FAO-56
+│   │   ├── allocation/                        # Google OR-Tools GLOP solver implementation
+│   │   ├── negotiation/                       # Multi-agent negotiation engine & MCP protocol
+│   │   ├── explainability/                    # SHAP TreeExplainer integration
+│   │   ├── conflict/                          # Deficit detection & classification rules
+│   │   └── models/                            # SQLAlchemy ORM models (User, Agreement)
 │   ├── data/
-│   │   ├── models/                 # Trained model artifacts (xgb_model.joblib, rf_model.joblib)
-│   │   └── raw/                    # Raw synthetic dataset storage
-│   ├── alembic/                    # Database migration scripts
-│   ├── scripts/                    # CLI scripts (train_models.py)
-│   ├── tests/                      # pytest test suite (including test_security_rbac.py)
-│   ├── requirements.txt            # Python dependencies manifest
-│   ├── .env.example                # Safe environment configuration template
-│   └── Dockerfile                  # Backend container build specification
-├── frontend/                       # React + TypeScript + Vite Application
+│   │   ├── models/                            # Persisted artifacts (xgb_model.joblib, encoders.joblib)
+│   │   ├── processed/                         # Processed synthetic dataset (water_demand_dataset.csv)
+│   │   └── raw/                               # NASA POWER API benchmarks (research data)
+│   ├── tests/                                 # Pytest test suite (unit, RBAC, conformal)
+│   └── requirements.txt                       # Backend Python dependencies
+│
+├── frontend/                                  # React + TypeScript + Vite Application
 │   ├── src/
-│   │   ├── components/
-│   │   │   ├── common/             # GovernmentHeader, authority banners, badge cards
-│   │   │   ├── pipeline/           # CustomFarmPredictor (XGBoost locked), scenario views
-│   │   │   └── navigation/         # Accessible navigation menus
-│   │   ├── context/
-│   │   │   ├── AuthContext.tsx     # Role state (FARMER_GUEST vs AGRICULTURAL_EXPERT)
-│   │   │   ├── ScenarioContext.tsx # Scenario pipeline execution state
-│   │   │   └── ViewModeContext.tsx # View mode & i18n state (EN, HI, GU, MR)
-│   │   ├── i18n/                   # English, Hindi, Gujarati, Marathi dictionaries
-│   │   ├── layouts/                # Header with model indicator, navigation layouts
-│   │   ├── pages/                  # WelcomePage, ExpertLoginPage, FarmerPortalPage, ScenarioPage
-│   │   ├── services/               # API client with JWT bearer interceptors
-│   │   ├── styles/                 # Government design tokens (nsw.gov.au palette)
-│   │   ├── tests/                  # Vitest suite (78 tests across 10 files)
-│   │   └── types/                  # TypeScript interface definitions
-│   ├── package.json                # Node dependencies and scripts
-│   ├── vite.config.ts              # Vite server & proxy configuration
-│   └── .env.example                # Safe frontend environment template
-├── docs/                           # Architecture, RBAC, and Transformation Reports
-│   ├── GOVERNMENT_GRADE_TRANSFORMATION_REPORT.md # Full transformation technical report
-│   ├── ARCHITECTURE.md             # Detailed multi-tier system architecture
-│   ├── API_DOCUMENTATION.md        # API route contracts and request/response examples
-│   ├── DATA_DICTIONARY.md          # 22 engineered features and parameter definitions
-│   ├── ML_EVALUATION.md            # XGBoost vs Random Forest performance analysis
-│   └── SETUP_AND_EXECUTION.md      # Detailed step-by-step developer setup
-└── README.md                       # Main project documentation entrypoint
+│   │   ├── components/                        # CustomFarmPredictor, ConformalIntervalNote
+│   │   ├── pages/                             # FarmerPortal, Allocation, Negotiation, Reports
+│   │   ├── layouts/                           # MainLayout with institutional navigation
+│   │   ├── styles/                            # ai-enhancements.css (Institutional design system)
+│   │   └── tests/                             # Vitest test suite (Conformal, Scenarios, Auth)
+│   ├── package.json                           # Frontend package dependencies
+│   └── vite.config.ts                         # Vite build & proxy settings
+│
+├── scripts/                                   # Automation & verification scripts
+│   └── generate_seminar_presentation.py       # Technical presentation generator
+│
+└── docs/                                      # Master Documentation Directory
+    ├── README.md                              # Complete Documentation Hub & Index
+    ├── audits/
+    │   ├── final-project-closure/             # Authoritative viva guide, fact-check & audits
+    │   └── historical/                        # Phase-by-phase development history (Phases E through U8)
+    ├── ml/                                    # Model Card, validation reports, dataset provenance
+    ├── architecture/                          # Master architecture, LP math, API specs, setup
+    ├── project/                               # Project report, viva questions, speaker notes
+    └── screenshots/                           # UI review captures and verification proof
 ```
 
 ---
 
-## 7. Prerequisites
+## 7. Installation & Local Setup
 
-Before setting up AquaMediAI, ensure your local environment meets these requirements:
-
-- **Operating System**: Windows 10/11, macOS, or Linux.
-- **Python**: Version `3.11` or `3.12`.
-- **Node.js**: Version `20+` or `24+` (includes `npm`).
-- **PostgreSQL** *(Optional)*: Version 15+ or Docker Desktop (see section 9 for details).
-- **Git**: Version 2.40+.
+### Prerequisites
+- **Python:** 3.11 or 3.12
+- **Node.js:** 20+ or 24+ (with `npm`)
+- **Git:** 2.40+
+- **PostgreSQL:** Optional (in-memory execution works out of the box without a database)
 
 ---
-
-## 8. Installation & Local Startup
-
-Clone the repository and follow the steps below in **two separate PowerShell terminals**:
 
 ### Step 1: Clone the Repository
 ```powershell
-git clone <repository-url>
-cd aquamedi-ai
+git clone https://github.com/purvansh1076/AquaMed-AI.git
+cd AquaMed-AI
 ```
+
+---
 
 ### Step 2: Backend Setup (Terminal 1)
 ```powershell
 cd backend
 
-# Create and activate Python virtual environment
+# Create and activate virtual environment
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 
 # Install dependencies
 pip install -r requirements.txt
 
-# Create local environment file from example template
+# Create environment configuration
 Copy-Item .env.example .env
 
-# Start the FastAPI ASGI server
-python -m uvicorn main:app --host 127.0.0.1 --port 8000 --reload
+# Start FastAPI server on port 8000
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
-*(The backend automatically initializes security configurations, JWT tokens, and seed expert credentials).*
+*API Swagger Documentation will be live at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)*
+
+---
 
 ### Step 3: Frontend Setup (Terminal 2)
 ```powershell
 cd frontend
 
-# Install Node dependencies
+# Install dependencies
 npm install
 
-# Create frontend environment file
+# Create environment configuration
 Copy-Item .env.example .env
 
 # Start Vite development server
 npm run dev
 ```
+*Frontend application will be live at [http://localhost:5173](http://localhost:5173)*
 
 ---
 
-## 9. Default Credentials & Role Access
+## 8. Automated Testing & Quality Assurance
 
-| Role | Access URL | Credentials | Permitted Operations | Restricted Operations |
-| :--- | :--- | :--- | :--- | :--- |
-| **Farmer (Guest)** | `/` or `/welcome` | **No login required** (1-click *"Continue as Farmer"*) | View personalized farm demand, crop advisory, water quota, multilingual advice | Cannot run multi-farmer scenario simulations, edit canal capacities, or trigger optimization |
-| **Agricultural Expert** | `/expert-login` | Configured via `backend/.env`<br>(e.g. `expert@aquamedi.gov.in`) | Full system access, OR-Tools LP allocations, Nash bargaining simulations, SHAP audits | Protected behind server-side RBAC token verification |
-
----
-
-## 10. Database Configuration (PostgreSQL: Required vs. Optional)
-
-| Workflow / Capability | PostgreSQL Required? | Explanation |
-| :--- | :---: | :--- |
-| **Interactive UI & Scenarios** | **NO** (Optional) | The full mediation pipeline (`POST /api/v1/scenarios/run`) executes dynamically in-memory with synthetic data. |
-| **ML Inference & Explainability** | **NO** (Optional) | Models load directly from persisted `.joblib` files; SHAP explanations compute on demand. |
-| **Linear Programming & Negotiation** | **NO** (Optional) | OR-Tools GLOP solver and Nash bargaining run entirely in CPU memory. |
-| **Guest Sessions & Expert Auth** | **NO** (Optional) | Fallback in-memory secure tokens and credential validation run seamlessly out-of-the-box. |
-| **Persistent Historical DB Audits** | **YES** | Saving finalized mediation settlement records to relational database tables requires PostgreSQL. |
-
----
-
-## 11. Application URLs
-
-Once both servers are running:
-
-| Service / Interface | Local URL | Description |
-| :--- | :--- | :--- |
-| **Welcome Portal** | [http://127.0.0.1:5173/welcome](http://127.0.0.1:5173/welcome) | Portal portal landing & role selection |
-| **Farmer Dashboard** | [http://127.0.0.1:5173/farmer-portal](http://127.0.0.1:5173/farmer-portal) | Plain-language farmer irrigation advisory |
-| **Expert Login** | [http://127.0.0.1:5173/expert-login](http://127.0.0.1:5173/expert-login) | Secure official login for agricultural officers |
-| **Expert Analytical Dashboard** | [http://127.0.0.1:5173/overview](http://127.0.0.1:5173/overview) | Multi-farmer mediation, conflict graphs, LP solver |
-| **Farm Demand Predictor** | [http://127.0.0.1:5173/predictions](http://127.0.0.1:5173/predictions) | Interactive XGBoost farm prediction calculator |
-| **Interactive API Documentation** | [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) | Swagger UI for exploring and testing API routes |
-| **Pipeline Health Endpoint** | [http://127.0.0.1:8000/api/v1/health](http://127.0.0.1:8000/api/v1/health) | Pipeline readiness and XGBoost model probe |
-
----
-
-## 12. Verification & Testing
-
-### Frontend Test Suite (Vitest)
+### Run Frontend Tests & Production Build
 ```powershell
 cd frontend
+
+# Execute complete Vitest test suite
 npm test
-```
-- **Test Status**: **78 passed across 10 test files (100% passing)**.
-- **Test Suites**:
-  - `WelcomeAndAuth.test.tsx`: Tests welcome role selection, 1-click farmer guest access, expert login validation, and error banner display.
-  - `CustomFarmPredictor.test.tsx`: Verifies locked XGBoost model choice and accurate demand calculation.
-  - `FarmerPortal.test.tsx`: Verifies plain-language advisory, multilingual rendering, and simplified view cards.
-  - `ScenarioRunner.test.tsx`, `AllocationView.test.tsx`, `NegotiationView.test.tsx`, `Header.test.tsx`, etc.
 
-### Frontend Production Build
-```powershell
-cd frontend
+# Run TypeScript compilation and production build
 npm run build
 ```
-- Runs `tsc -b && vite build` and generates verified static production bundles in `frontend/dist/` in under 1.6s with **0 TypeScript errors**.
+- **Vitest Suite:** 119 passing tests covering form validation, conformal intervals, multilingual rendering, and scenario workflows.
+- **Production Build:** Passes in ~1.5s with **zero TypeScript errors**.
 
-### Backend Test Suite (pytest)
+### Run Backend Test Suite
 ```powershell
 cd backend
 python -m pytest tests/ --tb=short
 ```
-- **Backend Test Suite**: Includes `test_security_rbac.py` verifying PBKDF2 password hashing, HS256 token verification, rate limiter lockouts, and server-side HTTP 403 Forbidden enforcement on expert endpoints for guest farmer sessions.
+- Covers XGBoost inference, conformal calibration provenance, RBAC authorization, and Google OR-Tools optimization constraints.
 
 ---
 
-## 13. API Route Specifications & RBAC Matrix
+## 9. Documentation Index for Examiners
 
-| Method | Endpoint | RBAC Role Required | Description |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/api/v1/auth/guest-session` | **Public** | Issues a restricted guest session token for farmers |
-| `POST` | `/api/v1/auth/expert/login` | **Public (Rate-limited)** | Validates credentials; issues authenticated expert JWT |
-| `GET` | `/api/v1/auth/me` | **Bearer Token** | Returns identity and active role of caller |
-| `POST` | `/api/v1/auth/logout` | **Bearer Token** | Terminates session and invalidates client token |
-| `GET` | `/api/v1/health` | **Public** | Pipeline readiness and production XGBoost model status |
-| `POST` | `/api/v1/predictions` | **Farmer or Expert** | Predicts daily water demand ($m^3$) using XGBoost |
-| `POST` | `/api/v1/predictions/batch` | **Farmer or Expert** | Batch water demand predictions for multiple farms |
-| `POST` | `/api/v1/scenarios/run` | **Expert Only (HTTP 403 for Farmer)** | Executes full mediation simulation pipeline |
-| `POST` | `/api/v1/conflicts` | **Expert Only (HTTP 403 for Farmer)** | Detects structural deficits and canal capacity clashes |
-| `POST` | `/api/v1/allocations` | **Expert Only (HTTP 403 for Farmer)** | Solves OR-Tools GLOP constrained water allocation |
-| `POST` | `/api/v1/negotiations` | **Expert Only (HTTP 403 for Farmer)** | Runs multi-round Nash bargaining mediated negotiation |
+| Examiner Interest | Recommended Starting Document |
+|---|---|
+| **Viva Defense Preparation** | [FINAL_ML_VIVA_AND_DEMONSTRATION_GUIDE.md](docs/audits/final-project-closure/FINAL_ML_VIVA_AND_DEMONSTRATION_GUIDE.md) |
+| **Independent ML Fact-Check** | [FINAL_VIVA_GUIDE_FACT_CHECK.md](docs/audits/final-project-closure/FINAL_VIVA_GUIDE_FACT_CHECK.md) |
+| **Model Verification Evidence** | [ACTUAL_ML_MODEL_VERIFICATION_AND_IMPLEMENTATION.md](docs/audits/final-project-closure/ACTUAL_ML_MODEL_VERIFICATION_AND_IMPLEMENTATION.md) |
+| **ML Model Card & Ethics** | [AQUAMEDI_AI_MODEL_CARD.md](docs/ml/AQUAMEDI_AI_MODEL_CARD.md) |
+| **System Architecture & LP Math** | [AQUAMEDI_AI_MASTER_ARCHITECTURE.md](docs/architecture/AQUAMEDI_AI_MASTER_ARCHITECTURE.md) |
+| **Final Academic Project Report** | [FINAL_PROJECT_REPORT.md](docs/project/FINAL_PROJECT_REPORT.md) |
+| **Complete Documentation Hub** | [docs/README.md](docs/README.md) |
 
 ---
 
-## 14. Academic & Engineering Attribution
+## 10. Current Limitations & Future Scope
 
-- **Project**: AquaMediAI — Explainable AI Water-Sharing Dispute Mediation System (research prototype)
-- **Engineering Stack**: FastAPI, React 19, TypeScript, XGBoost 2.0, Google OR-Tools GLOP, TreeSHAP
-- **License**: MIT License
+### Current Limitations
+1. **Synthetic Training Grounding:** The model is trained on 3,000 synthetic observations grounded in FAO-56 rather than empirical IoT telemetry from individual Indian farms.
+2. **Advisory Decision Support:** The software provides human-in-the-loop recommendations; it does not directly actuate canal sluice gates.
+3. **Empirical Conformal Bounds:** Conformal prediction intervals are empirically calibrated (~90.24% marginal coverage) and do not claim distribution-free finite-sample guarantees.
+4. **Static Crop Health:** Optical/radar satellite canopy processing is represented by static demonstration records.
 
-## Documentation
+### Future Scope
+1. **Empirical IoT Telemetry:** Partner with regional agricultural universities (e.g., MPKV Rahuri) to ingest multi-season soil moisture capacitance probe and Doppler canal flowmeter data.
+2. **Transfer Learning Adaptability:** Develop pre-trained tree embeddings and fine-tuning pipelines to adapt the model to new canal command basins without retraining from scratch.
+3. **Live Satellite Pipeline:** Ingest Sentinel-2 multispectral imagery for real-time NDVI canopy segmentation and localized crop stress mapping.
+4. **Multi-Reservoir Network Scaling:** Extend OR-Tools linear programming models to support interconnected multi-dam cascaded river basins.
 
-- [Model Card](docs/AQUAMEDI_AI_MODEL_CARD.md)
-- [Known Limitations](docs/KNOWN_LIMITATIONS.md)
-- [Dataset Provenance](docs/DATASET_PROVENANCE.md)
+---
 
+## 11. Project Attribution & License
+
+- **Project:** AquaMedi AI — Multi-Agent Decision-Support System for Agrarian Water Allocation
+- **Academic Milestone:** Third-Year B.Tech Computer Science & Engineering Final Project
+- **License:** [MIT License](LICENSE)

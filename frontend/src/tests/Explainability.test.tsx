@@ -558,7 +558,7 @@ describe('Explainability Page Redesign — Farmer View and Expert View', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByText('🔬 Decision Explanation')).toBeInTheDocument();
+    expect(screen.getByText('Decision Explanation')).toBeInTheDocument();
     expect(screen.getByText(/Trace how AquaMediAI moved from predicted water demand/i)).toBeInTheDocument();
     expect(screen.getByText('1. Decision Summary')).toBeInTheDocument();
     expect(screen.getByText('Allocation Method: Optimal constrained allocation')).toBeInTheDocument();
@@ -581,7 +581,7 @@ describe('Explainability Page Redesign — Farmer View and Expert View', () => {
     expect(screen.getByText('4. How Was Water Allocated?')).toBeInTheDocument();
     expect(screen.getByText('5. Why Did Different Farmers Receive Different Amounts?')).toBeInTheDocument();
     expect(screen.getByText('6. Negotiation / Mediation')).toBeInTheDocument();
-    expect(screen.getByText('🤝 Final Water-Sharing Agreement')).toBeInTheDocument();
+    expect(screen.getByText('7. Final Water-Sharing Agreement')).toBeInTheDocument();
   });
 
   it('8. SHAP unavailable state is handled gracefully with clear message', () => {

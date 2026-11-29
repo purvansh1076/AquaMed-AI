@@ -79,7 +79,7 @@ describe('Individual Scenario Pages Rendering', () => {
         </ViewModeProvider>
       </MemoryRouter>
     );
-    expect(screen.getByText('💧 Why Did I Get This Much Water?')).toBeInTheDocument();
+    expect(screen.getByText('Why Did I Get This Much Water?')).toBeInTheDocument();
   });
 
   it('AgreementPage renders heading', () => {

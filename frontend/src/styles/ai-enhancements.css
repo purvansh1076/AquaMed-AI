@@ -1,0 +1,822 @@
+/* ==========================================================================
+   AquaMedi AI — AI Experience Enhancement Styles
+   Supplements index.css with AI-specific data-provenance and
+   information-architecture patterns.
+   ========================================================================== */
+
+/* ── Data Provenance Badges ───────────────────────────────────────────────
+   These make explicit what kind of data or result is being shown.
+   Never mix up live predictions, static demo data, and simulation results.
+   ──────────────────────────────────────────────────────────────────────── */
+
+.provenance-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  white-space: nowrap;
+}
+
+/* Live model inference — real API call, real XGBoost output */
+.provenance-pill.live-prediction {
+  background-color: #dcfce7;
+  color: #14532d;
+  border: 1px solid #86efac;
+}
+
+/* Scenario simulation — synthetic multi-agent records */
+.provenance-pill.simulated {
+  background-color: #fef9c3;
+  color: #713f12;
+  border: 1px solid #fde047;
+}
+
+/* Static reference — offline training metrics, constants */
+.provenance-pill.static-reference {
+  background-color: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+}
+
+/* Demo data — not from real farmers, clearly labeled */
+.provenance-pill.demo-data {
+  background-color: #fef3c7;
+  color: #78350f;
+  border: 1px solid #fcd34d;
+}
+
+/* FAO-56 formula-derived value */
+.provenance-pill.fao56 {
+  background-color: #ede9fe;
+  color: #4c1d95;
+  border: 1px solid #c4b5fd;
+}
+
+/* ── Conformal Interval Display ───────────────────────────────────────────
+   Replaces the inline text stream with a structured visual element.
+   ──────────────────────────────────────────────────────────────────────── */
+
+.conformal-interval-block {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  margin-left: 8px;
+}
+
+.conformal-interval-block.available {
+  background-color: #f0f9ff;
+  border: 1px solid #bae6fd;
+  color: #0369a1;
+}
+
+.conformal-interval-block.unavailable {
+  background-color: #f8fafc;
+  border: 1px solid #cbd5e1;
+  color: #64748b;
+  font-style: italic;
+}
+
+.conformal-interval-block.no-guarantee {
+  background-color: #fffbeb;
+  border: 1px solid #fcd34d;
+  color: #92400e;
+}
+
+.conformal-interval-label {
+  font-weight: 600;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  opacity: 0.8;
+}
+
+.conformal-interval-range {
+  font-weight: 600;
+}
+
+.conformal-interval-tooltip-trigger {
+  cursor: help;
+  opacity: 0.6;
+  transition: opacity 0.15s;
+}
+
+.conformal-interval-tooltip-trigger:hover {
+  opacity: 1;
+}
+
+/* ── Section Dividers with Labels ─────────────────────────────────────────
+   Clean horizontal rules with descriptive labels for long pages.
+   ──────────────────────────────────────────────────────────────────────── */
+
+.section-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 28px 0 20px 0;
+}
+
+.section-divider-line {
+  flex: 1;
+  height: 1px;
+  background-color: var(--border-subtle);
+}
+
+.section-divider-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-subtle);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+/* ── Constraint Verification Panel ───────────────────────────────────────
+   Structured grid for H1/H2/H3 constraint badges.
+   ──────────────────────────────────────────────────────────────────────── */
+
+.constraint-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+}
+
+.constraint-cell {
+  padding: 10px 12px;
+  background-color: #ffffff;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+}
+
+.constraint-cell-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-subtle);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+
+.constraint-cell-formula {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-family: 'Courier New', monospace;
+  margin-top: 4px;
+}
+
+.constraint-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 3px;
+}
+
+.constraint-status.verified {
+  background-color: #dcfce7;
+  color: #14532d;
+}
+
+.constraint-status.violation {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+/* ── Negotiation Round Timeline ───────────────────────────────────────────
+   Cleaner timeline for multi-round negotiation display.
+   ──────────────────────────────────────────────────────────────────────── */
+
+.negotiation-timeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.negotiation-round-row {
+  display: grid;
+  grid-template-columns: 60px 1fr;
+  gap: 16px;
+  position: relative;
+}
+
+.negotiation-round-row:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 29px;
+  top: 44px;
+  bottom: -16px;
+  width: 2px;
+  background-color: var(--border-subtle);
+}
+
+.negotiation-round-marker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 12px;
+}
+
+.negotiation-round-bubble {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: var(--color-primary);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 4px rgba(23, 107, 69, 0.12);
+}
+
+.negotiation-round-body {
+  padding: 12px 14px;
+  background-color: #ffffff;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  margin-bottom: 16px;
+}
+
+.negotiation-round-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.negotiation-round-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-primary-dark);
+}
+
+.negotiation-round-stats {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.negotiation-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.negotiation-stat-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-subtle);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.negotiation-stat-value {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-primary-dark);
+}
+
+.negotiation-stat-value.accepted { color: var(--status-success); }
+.negotiation-stat-value.requested { color: var(--status-warning); }
+.negotiation-stat-value.rejected { color: var(--status-error); }
+
+/* ── Conflict Severity Cards ──────────────────────────────────────────────
+   Cleaner conflict detection display with consistent severity indicators.
+   ──────────────────────────────────────────────────────────────────────── */
+
+.conflict-card {
+  background-color: #ffffff;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+
+.conflict-card-stripe {
+  height: 4px;
+  width: 100%;
+}
+
+.conflict-card-stripe.critical { background-color: var(--severity-critical); }
+.conflict-card-stripe.high     { background-color: var(--severity-high); }
+.conflict-card-stripe.medium   { background-color: var(--severity-medium); }
+.conflict-card-stripe.low      { background-color: var(--severity-low); }
+
+.conflict-card-body {
+  padding: 16px 18px;
+}
+
+.conflict-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.conflict-card-type {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-primary-dark);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.conflict-card-id {
+  font-size: 11px;
+  color: var(--text-subtle);
+  font-family: monospace;
+  margin-top: 2px;
+}
+
+.conflict-card-gap {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.conflict-card-gap-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-subtle);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.conflict-card-gap-value {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--status-error);
+}
+
+.conflict-card-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  padding: 12px;
+  background-color: #f8fafc;
+  border-radius: var(--radius-md);
+  margin-bottom: 12px;
+}
+
+.conflict-meta-item-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-subtle);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-bottom: 4px;
+}
+
+.conflict-farmer-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.conflict-farmer-tag {
+  font-family: monospace;
+  font-size: 12px;
+  background-color: #ffffff;
+  border: 1px solid var(--border-default);
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-weight: 600;
+  color: var(--color-primary-dark);
+}
+
+.conflict-rationale {
+  font-size: 13px;
+  color: var(--text-main);
+  line-height: 1.55;
+}
+
+.conflict-rationale-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-subtle);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-bottom: 4px;
+}
+
+/* ── Prediction Feature Panel ─────────────────────────────────────────────
+   Clean summary box for model prediction context.
+   ──────────────────────────────────────────────────────────────────────── */
+
+.prediction-context-panel {
+  padding: 14px 16px;
+  background-color: #f8fafc;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+}
+
+.prediction-context-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-primary-dark);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.prediction-context-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.prediction-context-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.prediction-context-key {
+  color: var(--text-muted);
+}
+
+.prediction-context-val {
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+/* ── Model Benchmark Panel ────────────────────────────────────────────────
+   The offline training metrics card at the top of Predictions page.
+   ──────────────────────────────────────────────────────────────────────── */
+
+.model-benchmark-panel {
+  background-color: #f8fafc;
+  border: 1px solid var(--border-subtle);
+  border-left: 4px solid var(--color-primary);
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  margin-bottom: 24px;
+}
+
+.model-benchmark-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.model-benchmark-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-primary-dark);
+}
+
+.model-benchmark-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+}
+
+.model-metric-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.model-metric-cell-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-subtle);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.model-metric-cell-value {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.model-metric-cell-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.model-benchmark-notice {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-subtle);
+  line-height: 1.5;
+}
+
+/* ── Stress Index Bar ─────────────────────────────────────────────────────
+   Visual bar for crop moisture stress index display.
+   ──────────────────────────────────────────────────────────────────────── */
+
+.stress-bar-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 110px;
+}
+
+.stress-bar-bg {
+  flex: 1;
+  height: 6px;
+  background-color: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.stress-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.stress-bar-fill.optimal  { background-color: #22c55e; }
+.stress-bar-fill.moderate { background-color: #f59e0b; }
+.stress-bar-fill.critical { background-color: #ef4444; }
+
+.stress-bar-label {
+  font-size: 12px;
+  font-weight: 700;
+  min-width: 36px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.stress-bar-label.optimal  { color: #15803d; }
+.stress-bar-label.moderate { color: #b45309; }
+.stress-bar-label.critical { color: #dc2626; }
+
+/* ── Scenario Config Panel ────────────────────────────────────────────────
+   Expert scenario configuration form improvements.
+   ──────────────────────────────────────────────────────────────────────── */
+
+.scenario-locked-field {
+  background-color: #f0fdf4;
+  border: 1px solid #86efac;
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.scenario-locked-field-value {
+  font-size: 13px;
+  font-weight: 700;
+  color: #166534;
+}
+
+.scenario-locked-field-label {
+  font-size: 11px;
+  color: var(--text-subtle);
+  margin-top: 2px;
+}
+
+/* ── SHAP Feature Importance Panel ───────────────────────────────────────
+   Wrapper for the SHAP chart + context.
+   ──────────────────────────────────────────────────────────────────────── */
+
+.shap-panel {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .shap-panel {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Agreement Certificate ────────────────────────────────────────────────
+   Print-friendly agreement document header.
+   ──────────────────────────────────────────────────────────────────────── */
+
+.agreement-certificate {
+  background-color: #ffffff;
+  border: 2px solid var(--color-primary);
+  border-radius: 8px;
+  padding: 28px;
+  box-shadow: var(--shadow-md);
+}
+
+.agreement-cert-header {
+  border-bottom: 2px solid var(--border-subtle);
+  padding-bottom: 20px;
+  margin-bottom: 20px;
+}
+
+.agreement-cert-agency {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--color-primary);
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.agreement-cert-title {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--color-primary-dark);
+  letter-spacing: -0.4px;
+  line-height: 1.2;
+}
+
+.agreement-cert-docket {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 4px;
+  font-family: monospace;
+}
+
+/* ── Academic / Simulation Disclaimer Box ────────────────────────────────
+   Standardized academic transparency notice. Used at page footers.
+   ──────────────────────────────────────────────────────────────────────── */
+
+.academic-disclaimer {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 16px;
+  background-color: #f8fafc;
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  font-size: 11.5px;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.academic-disclaimer-icon {
+  color: var(--color-primary);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.academic-disclaimer strong {
+  color: var(--color-primary-dark);
+}
+
+/* ── Page subsection headers ─────────────────────────────────────────────
+   Consistent secondary headings within long pages.
+   ──────────────────────────────────────────────────────────────────────── */
+
+.subsection-heading {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-primary-dark);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.subsection-subheading {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+}
+
+/* ── Fairness trajectory sparklines ─────────────────────────────────────
+   Mini chart labels for the fairness over rounds view.
+   ──────────────────────────────────────────────────────────────────────── */
+
+.fairness-chart-wrap {
+  position: relative;
+}
+
+.fairness-chart-label {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-subtle);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* ── Print overrides ─────────────────────────────────────────────────────
+   Clean print output for reports and agreement pages.
+   ──────────────────────────────────────────────────────────────────────── */
+
+@media print {
+  .provenance-pill,
+  .conformal-interval-block,
+  .academic-disclaimer {
+    border: 1px solid #aaa !important;
+  }
+
+  .agreement-certificate {
+    border: 2px solid #333 !important;
+    box-shadow: none !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* ── Responsive overrides ────────────────────────────────────────────────
+   Mobile layout adjustments for key AI pages.
+   ──────────────────────────────────────────────────────────────────────── */
+
+@media (max-width: 768px) {
+  .model-benchmark-metrics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .constraint-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .negotiation-round-stats {
+    gap: 10px;
+  }
+
+  .conflict-card-meta {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .model-benchmark-metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .prediction-context-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Welcome Page Layout Fix ── */
+.welcome-page-layout {
+  min-height: 100vh;
+  height: auto;
+  overflow-y: visible;
+}
+
+.welcome-hero-section {
+  flex-shrink: 0;
+  padding: 56px 24px 64px;
+}
+
+.welcome-cards-section {
+  flex-shrink: 0;
+  margin-top: 0;
+}
+
+/* ── Mobile Viewport Refinements (390px & 430px) ── */
+@media (max-width: 640px) {
+  .farmer-header-inner {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 14px;
+  }
+
+  .farmer-header-right {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .welcome-hero-title {
+    font-size: 26px;
+    line-height: 1.25;
+  }
+
+  .welcome-hero-subtitle {
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+}
+

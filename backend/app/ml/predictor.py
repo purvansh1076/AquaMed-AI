@@ -282,6 +282,7 @@ class WaterDemandPredictor:
             point_prediction_m3=pred_val,
             farm_area_ha=float(validated.get("farm_area_hectares", 1.0)),
             growth_stage=str(validated.get("growth_stage", "vegetative")),
+            crop_type=(str(validated["crop_type"]) if validated.get("crop_type") else None),
         )
 
         return PredictionResult(

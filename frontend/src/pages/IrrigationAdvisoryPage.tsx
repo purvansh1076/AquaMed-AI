@@ -6,7 +6,7 @@
  */
 
 import React, { useState } from 'react';
-import { CloudSun, Droplets, Thermometer, Wind, CheckCircle2 } from 'lucide-react';
+import { CloudSun, Droplets, Thermometer, Wind, CheckCircle2, Info } from 'lucide-react';
 import { MetricCard } from '../components/common/MetricCard';
 
 interface CropAdvisory {
@@ -42,15 +42,34 @@ export const IrrigationAdvisoryPage: React.FC = () => {
           border: '1px solid var(--border-default)',
           borderLeft: '4px solid #12315B',
           padding: '16px 20px',
-          marginBottom: '20px',
+          marginBottom: '16px',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: '12px',
         }}
       >
-        <h1 style={{ fontSize: '18px', fontWeight: 700, color: '#12315B', margin: 0 }}>
-          Agricultural Irrigation Advisory Service
-        </h1>
-        <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0' }}>
-          Meteorological reference evapotranspiration (\(ET_0\)) and scientific irrigation scheduling for canal command farmers.
-        </p>
+        <div>
+          <h1 style={{ fontSize: '18px', fontWeight: 700, color: '#12315B', margin: 0 }}>
+            Agricultural Irrigation Advisory Service
+          </h1>
+          <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0' }}>
+            Meteorological reference evapotranspiration (ET₀) and scientific irrigation scheduling for canal command farmers.
+          </p>
+        </div>
+        <span className="provenance-pill fao56">FAO-56 Agronomic Reference</span>
+      </div>
+
+      {/* Advisory Methodology Note */}
+      <div className="academic-disclaimer" style={{ marginBottom: '20px' }}>
+        <Info size={14} className="academic-disclaimer-icon" />
+        <span>
+          <strong>Advisory Methodology:</strong> Reference crop evapotranspiration (ET₀) is computed
+          using the standard Penman-Monteith equation. Recommended application intervals are
+          derived from crop-specific coefficients (Kc). These values provide agronomic benchmark guidance,
+          not live automated sluice telemetry.
+        </span>
       </div>
 
       {/* ── Meteorological Conditions ── */}
@@ -113,7 +132,7 @@ export const IrrigationAdvisoryPage: React.FC = () => {
               Crop Water Demand &amp; Irrigation Schedule
             </h2>
             <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-              Select a crop to inspect current crop coefficient (\(K_c\)) and recommended water dosage
+              Select a crop to inspect current crop coefficient (Kc) and recommended water dosage
             </div>
           </div>
 
@@ -155,7 +174,7 @@ export const IrrigationAdvisoryPage: React.FC = () => {
             }}
           >
             <div>
-              <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>CROP COEFFICIENT (\(K_c\))</div>
+              <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>CROP COEFFICIENT (Kc)</div>
               <div style={{ fontSize: '20px', fontWeight: 700, color: '#12315B', marginTop: '2px' }}>
                 {activeAdvisory.kc_current.toFixed(2)}
               </div>
@@ -163,11 +182,11 @@ export const IrrigationAdvisoryPage: React.FC = () => {
             </div>
 
             <div>
-              <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>CROP TRANSPIRATION (\(ET_c\))</div>
+              <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>CROP TRANSPIRATION (ETc)</div>
               <div style={{ fontSize: '20px', fontWeight: 700, color: '#176B45', marginTop: '2px' }}>
                 {activeAdvisory.etc_mm_day} mm/day
               </div>
-              <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>\(ET_c = ET_0 \times K_c\)</div>
+              <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>ETc = ET₀ × Kc</div>
             </div>
 
             <div>
@@ -195,8 +214,8 @@ export const IrrigationAdvisoryPage: React.FC = () => {
               <thead>
                 <tr>
                   <th>Crop</th>
-                  <th style={{ textAlign: 'right' }}>Current \(K_c\)</th>
-                  <th style={{ textAlign: 'right' }}>Water Use (\(ET_c\))</th>
+                  <th style={{ textAlign: 'right' }}>Current Kc</th>
+                  <th style={{ textAlign: 'right' }}>Water Use (ETc)</th>
                   <th style={{ textAlign: 'right' }}>Interval (Days)</th>
                   <th style={{ textAlign: 'right' }}>Recommended Volume</th>
                   <th>Irrigation Status</th>

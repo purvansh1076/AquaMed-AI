@@ -38,6 +38,7 @@ class ConformalIntervalRequest(BaseModel):
     predicted_demand_m3: float = Field(..., ge=0.0, description="Point water demand in m³")
     farm_area_ha: float = Field(1.0, ge=0.05, le=100.0, description="Farm area in hectares")
     growth_stage: str = Field("vegetative", description="Crop growth stage")
+    crop_type: Optional[str] = Field(None, description="Optional crop identifier")
 
 
 # ─── Endpoints ────────────────────────────────────────────────────────────────
@@ -75,7 +76,11 @@ def diagnose_crop_health(
 @router.post(
     "/predictions/conformal-interval",
     summary="Calculate conformal prediction interval for water demand",
-    description="Produces mathematically guaranteed 90% confidence lower and upper bounds around predicted demand.",
+    description=(
+        "Produces an empirical 90% target prediction interval around predicted demand "
+        "(area-scaled absolute-residual calibration). No distribution-free finite-sample "
+        "guarantee is claimed; see guarantee_status in the response."
+    ),
 )
 def compute_conformal_interval(
     payload: ConformalIntervalRequest,
@@ -85,4 +90,5 @@ def compute_conformal_interval(
         point_prediction_m3=payload.predicted_demand_m3,
         farm_area_ha=payload.farm_area_ha,
         growth_stage=payload.growth_stage,
+        crop_type=payload.crop_type,
     )

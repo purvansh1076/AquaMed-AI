@@ -289,7 +289,7 @@ export const FarmerViewPage: React.FC = () => {
         </span>
         <span className="farmer-status-tag">
           <ShieldCheck size={16} />
-          {t('reasonMinimumRequirementTitle').replace(/[💧🌱🚨📏🚰🕐⚖️🤝🛡️✅🌊]/gu, '').trim().split('.')[0] || 'Min. Requirement'}: {minimumRequirement.toLocaleString(undefined, { maximumFractionDigits: 1 })} m³
+          {t('reasonMinimumRequirementTitle').replace(/\p{Extended_Pictographic}/gu, '').trim().split('.')[0] || 'Min. Requirement'}: {minimumRequirement.toLocaleString(undefined, { maximumFractionDigits: 1 })} m³
         </span>
         {/* Water Priority Badge */}
         <span className="farmer-priority-badge">

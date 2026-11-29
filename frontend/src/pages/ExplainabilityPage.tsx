@@ -30,7 +30,7 @@ export const ExplainabilityPage: React.FC = () => {
       <div>
         <div className="page-heading">
           <h1 className="page-title">
-            {viewMode === 'farmer' ? '💧 Why Did I Get This Much Water?' : '🔬 Decision Explanation'}
+            {viewMode === 'farmer' ? 'Why Did I Get This Much Water?' : 'Decision Explanation'}
           </h1>
           <p className="page-description">
             {viewMode === 'farmer'
@@ -575,8 +575,23 @@ const ExpertExplainabilityView: React.FC<ViewProps> = ({ scenarioResult }) => {
     <div style={{ maxWidth: '1040px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
       {/* Header */}
       <div className="page-heading">
-        <h1 className="page-title">{t('explainExpertPageTitle')}</h1>
-        <p className="page-description">{t('explainExpertPageSubtitle')}</p>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'flex-start',
+            gap: '12px',
+            flexWrap: 'wrap',
+          }}
+        >
+          <div>
+            <h1 className="page-title">
+              {t('explainExpertPageTitle').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').trim()}
+            </h1>
+            <p className="page-description">{t('explainExpertPageSubtitle')}</p>
+          </div>
+          <span className="provenance-pill simulated">Simulated scenario</span>
+        </div>
       </div>
 
       {/* 1. DECISION SUMMARY */}
@@ -612,7 +627,9 @@ const ExpertExplainabilityView: React.FC<ViewProps> = ({ scenarioResult }) => {
           </div>
           <div style={{ padding: '10px', background: '#f8fafc', borderRadius: '6px', border: '1px solid var(--border-subtle)' }}>
             <div style={{ fontSize: '11px', color: 'var(--text-subtle)' }}>Agreement Status</div>
-            <div style={{ fontSize: '16px', fontWeight: 700, color: '#15803d' }}>{agreementStatus || 'Not available'}</div>
+            <div style={{ fontSize: '13px', fontWeight: 700, color: '#15803d', wordBreak: 'break-word', overflowWrap: 'break-word' }}>
+              {agreementStatus || 'Not available'}
+            </div>
           </div>
           <div style={{ padding: '10px', background: '#f8fafc', borderRadius: '6px', border: '1px solid var(--border-subtle)' }}>
             <div style={{ fontSize: '11px', color: 'var(--text-subtle)' }}>Fairness Score</div>
@@ -996,8 +1013,9 @@ const ExpertExplainabilityView: React.FC<ViewProps> = ({ scenarioResult }) => {
       {/* 7. FINAL DECISION */}
       <div className="card" style={{ borderLeft: '4px solid #15803d', background: '#f0fdf4' }}>
         <div className="card-header">
-          <div className="card-title" style={{ color: '#166534' }}>
-            🤝 Final Water-Sharing Agreement
+          <div className="card-title" style={{ color: '#166534', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Handshake size={18} />
+            7. Final Water-Sharing Agreement
           </div>
           <Badge variant="success">Status: {agreementStatus || 'Not available'}</Badge>
         </div>

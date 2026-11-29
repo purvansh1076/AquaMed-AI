@@ -19,6 +19,7 @@ import type {
 } from '../../types/api';
 import { formatWater } from '../../utils/formatters';
 import { Badge } from '../common/Badge';
+import { ConformalIntervalNote } from '../predictions/ConformalIntervalNote';
 
 // Valid enum values strictly aligned with backend fitted encoders and schemas
 export const SUPPORTED_CROPS = [
@@ -874,6 +875,11 @@ export const CustomFarmPredictor: React.FC<CustomFarmPredictorProps> = ({
               <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
                 Machine learning surrogate prediction ({result.model_name})
               </div>
+              {result.conformal_interval && (
+                <div style={{ marginTop: '8px' }}>
+                  <ConformalIntervalNote interval={result.conformal_interval} block />
+                </div>
+              )}
             </div>
 
             {result.shadow_agronomic_estimate_m3 !== undefined &&
