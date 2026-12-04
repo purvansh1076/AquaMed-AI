@@ -9,8 +9,9 @@ Reproducible CLI script that runs the full ML training pipeline:
     3. Perform feature engineering (fit encoders on train split only).
     4. Train Random Forest baseline.
     5. Train XGBoost primary model (with validation early stopping).
-    6. Evaluate both models on the held-out TEST set.
-    7. Save models, encoders, and evaluation results.
+    6. Select the candidate model on VALIDATION MAE only (no test leakage).
+    7. Evaluate the locked candidates on the held-out TEST set once, for reporting.
+    8. Save models, encoders, and evaluation results.
 
 Usage
 -----
@@ -149,7 +150,17 @@ def main() -> int:
     print_model_results(artifacts.xgb_result)
 
     print_separator("=")
-    print(f" Best model (by test MAE): *** {artifacts.best_model_name} ***")
+    print(f" Best model (by validation MAE): *** {artifacts.best_model_name} ***")
+    sel = artifacts.selection
+    print(
+        f" Selection split: {sel.get('selection_split')} "
+        f"({sel.get('criterion')}) | test used for selection: "
+        f"{sel.get('test_split_used_for_selection')}"
+    )
+    print(
+        f" Deployed model: {sel.get('deployed_model')} "
+        f"(matches selection: {sel.get('deployed_model_matches_selection')})"
+    )
     print_separator("-")
 
     # Comparison table

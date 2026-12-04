@@ -51,6 +51,11 @@ conformal        = { q_hat_m3: 45.68, q_norm_m3: 25.661, confidence_level: 0.9 }
 dataset          = { n_total: 3000, n_train: 2099, n_val: 450, n_test: 451 }
 ```
 
+> **Provenance note.** `best_model` was written by the trainer's *superseded* test-MAE rule, and this file
+> contains **no** `selection` block — no `criterion`, no `selection_split`, no `test_split_used_for_selection`.
+> It therefore does not evidence the corrected validation-MAE policy, even though that policy selects the same
+> model on these artifacts (validation MAE 17.794 vs 18.817). See `THRESHOLD_AND_MODEL_PROVENANCE.md` §3.
+
 `xgb_model.joblib` (inspected via load, not modified):
 
 ```

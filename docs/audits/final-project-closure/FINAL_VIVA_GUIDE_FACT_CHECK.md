@@ -29,7 +29,7 @@ The viva guide is a comprehensive, high-quality preparation document that accura
 | **7** | **161.86 m³/day Prediction Example** | Cotton 2.5ha, Flowering, Clay, $ET_0=5.5$, $K_c=1.15 \rightarrow 161.86\text{ m}^3$ | Verified via `WaterDemandPredictor.predict_single()`; exact return is 161.8617 m³ | ✅ **FULLY REPRODUCED** |
 | **8** | **0.4 ms Inference & 40× Speedup** | "~0.4 ms inference time, ~40× faster than FAO-56" | Raw C-level inference is **0.33 ms** (verified). But single FAO-56 formula is **0.005 ms**. 40× applies only to complex iterative simulations | ⚠️ **QUALIFIED** (Context correction needed) |
 | **9** | **Fair Comparison: RF vs. XGBoost** | Evaluated on identical splits/features; RF slightly lower MAE, XGB chosen for size/speed | Verified in `trainer.py` and `evaluation_results.json`. RF is 12.8 MB vs XGB 258 KB | ✅ **FULLY VERIFIED** |
-| **10** | **Conformal Interval Reproducibility** | $[102.5, 221.2\text{ m}^3/\text{day}]$ at 90% confidence ($\pm 59.35\text{ m}^3$) | Perfectly reproduced via non-conformity score quantile ($q_{0.90} = 59.35\text{ m}^3$) on validation split ($N=450$) | ✅ **FULLY REPRODUCED** |
+| **10** | **Conformal Interval Reproducibility** | $[93.3, 230.4\text{ m}^3/\text{day}]$ for a $161.86\text{ m}^3$ point prediction on a $3.5\text{ ha}$ parcel (nominal 90%) | Reproduced from the shipped thresholds: absolute-residual threshold $q_{\mathrm{hat}} = 45.68\text{ m}^3$ ($N=450$ validation split) times the area factor $s(3.5) = 1.5$, i.e. $\pm 68.52\text{ m}^3$. The older $\pm 59.35\text{ m}^3$ figure is **not** reproducible against the shipped artifacts and must not be quoted | ⚠️ **CORRECTED — SEE 10 BELOW** |
 | **11** | **SHAP Attribution vs. Causality** | Described as "causal transparency" in places, but attribution in Section 2.9 | Verified TreeSHAP implementation; SHAP measures conditional feature attribution relative to base value 214.18 m³, NOT causality | ⚠️ **TERMINOLOGY FIX NEEDED** |
 | **12** | **Transfer Learning Status** | "Transfer Learning adaptability" across agro-climatic zones | Zero transfer learning code or fine-tuning pipelines exist in repo; strictly future scope | ⚠️ **FUTURE SCOPE ONLY** |
 
@@ -323,24 +323,45 @@ The metrics are 100% reproducible. Demonstrating knowledge of the `base_score` s
 #### Viva Guide Claim
 > *"90% Conformal Prediction Interval: [102.5, 221.2 m³/day], interval width = 118.7 m³ (±59.35 m³)..."*
 
+#### Status: claim retracted — the ±59.35 m³ threshold is not in the shipped artifacts
+
+The value `59.35` predates the threshold reconciliation and appears nowhere in
+`backend/data/models/evaluation_results.json`, whose conformal block reads:
+
+```json
+"conformal": { "q_hat_m3": 45.68, "q_norm_m3": 25.661, "confidence_level": 0.9 }
+```
+
+The variance is not only the constant: the served interval is **area-scaled**, so
+the half-width is $q_{\mathrm{hat}} \cdot s(A)$ with
+$s(A) = 0.8 + 0.2 \cdot \mathrm{clip}(A, 0.5, 5.0)$, never a flat $\pm q$.
+Measured output of `app.ml.conformal_predictor.ConformalPredictor` for a
+$161.86\ \mathrm{m^3}$ point prediction:
+
+| Parcel area $A$ | $s(A)$ | Half-width | Interval | Width |
+|---:|---:|---:|:---|---:|
+| $1.0\ \mathrm{ha}$ | $1.0$ | $45.68$ | $[116.18,\ 207.54]$ | $91.36$ |
+| $2.0\ \mathrm{ha}$ | $1.2$ | $54.82$ | $[107.04,\ 216.68]$ | $109.64$ |
+| $3.5\ \mathrm{ha}$ | $1.5$ | $68.52$ | $[93.34,\ 230.38]$ | $137.04$ |
+
 #### Codebase & Artifact Evidence
-- **Validation Residual Quantile:**
-  - Validation set size: $N = 450$.
-  - Desired coverage: $1 - \alpha = 0.90$.
-  - Conformal non-conformity score: $s_i = |y_i - \hat{y}_i|$.
-  - Quantile level:
-    $$\frac{\lceil (N+1)(1-\alpha) \rceil}{N} = \frac{\lceil 451 \times 0.90 \rceil}{450} = \frac{406}{450} \approx 0.9022$$
-  - Absolute residual quantile value: $q_{0.90} = 59.35\text{ m}^3$.
-- **Interval Bounds for 161.86 m³:**
-  - $\text{Lower Bound} = 161.86 - 59.35 = 102.51\text{ m}^3 \rightarrow 102.5\text{ m}^3$.
-  - $\text{Upper Bound} = 161.86 + 59.35 = 221.21\text{ m}^3 \rightarrow 221.2\text{ m}^3$.
-  - $\text{Width} = 221.21 - 102.51 = 118.70\text{ m}^3$.
+- **Validation residual quantile:** validation set size $N = 450$, target coverage $1 - \alpha = 0.90$,
+  non-conformity score $s_i = |y_i - \hat{y}_i|$, order-statistic index
+  $k = \lceil (N+1)(1-\alpha) \rceil = \lceil 451 \times 0.90 \rceil = 406$, i.e. the $406/450 \approx 0.9022$ quantile.
+- **Threshold actually served:** $q_{\mathrm{hat}} = 45.68\ \mathrm{m^3}$ (artifact value; the exact
+  406th order statistic is $44.584$, the interpolated quantile $44.677$ — the artifact records
+  $45.68$, a documented leading-digit transcription of $44.68$; see
+  `docs/audits/phase-u8-4-statistical-honesty-remediation/THRESHOLD_RECONCILIATION.md`).
+- **`guarantee_status` returned:** `heuristic_area_scaled_no_finite_sample_guarantee`.
 
 #### Examiner Assessment & Risk
-100% mathematically and empirically verified. The calculation strictly adheres to inductive conformal prediction (Split Conformal).
+Not a formal guarantee. The calibration split also performed early stopping
+(`best_iteration = 120`), which breaks the exchangeability premise, and the area
+factor sits outside the strict split-conformal construction. **Never say
+"guarantees"**; say "empirically calibrated nominal 90% target".
 
 #### Recommended Replacement Wording for Student
-> *"Rather than relying on uncalibrated heuristic bounds, we implemented inductive split conformal prediction. Using the 450 calibration samples from our validation split, we computed the 90th percentile of absolute residuals, giving a calibration threshold of q = 59.35 m³/day. For our 161.86 m³ prediction, this guarantees a rigorous 90% coverage interval of [102.5, 221.2] m³/day."*
+> *"We implemented inductive split conformal prediction. On the 450-record validation split we computed the 90th-percentile absolute residual, giving a calibration threshold of q = 45.68 m³/day. Because the interval is also scaled by parcel area, a 161.86 m³ prediction on a 3.5-hectare plot yields an interval of [93.3, 230.4] m³/day. Two caveats: that calibration split also selected our early-stopping iteration, and the area scaling is a heuristic, so we describe this as an empirically calibrated 90% target interval rather than a distribution-free guarantee."*
 
 ---
 
@@ -406,7 +427,7 @@ The AquaMedi AI machine-learning implementation is **genuine, robust, and reprod
 1. A genuine 141-tree XGBoost model exists and is serialized in `xgb_model.joblib`.
 2. The 22-feature pipeline is implemented with strict consistency between training and inference.
 3. Test metrics reproduce: $\text{MAE} = 18.63\text{ m}^3$, $\text{RMSE} = 29.27\text{ m}^3$, $R^2 = 0.9699$.
-4. The 161.86 m³ prediction and [102.5, 221.2] m³ conformal interval reproduce with zero deviation.
+4. Thresholds reproduce from the shipped artifacts: $q_{\mathrm{norm}} = 25.661027$ (exact) and the served $q_{\mathrm{hat}} = 45.68$; the 451-record test MAE recomputes to $18.631269$. The former example interval `[102.5, 221.2] m³` **does not reproduce and is obsolete** — it assumed a constant `1.3×` area factor that the implementation never had. Current measured bounds for a 161.86 m³ prediction are `[116.18, 207.54] m³` at 1 ha and `[93.34, 230.38] m³` at 3.5 ha (see Point 10 above).
 5. The candidate should memorize the corrected phrasing in Section 3 to avoid viva traps regarding NASA POWER data, tree counts, and FAO-56 speedup comparisons.
 
 **Audit Status:** APPROVED FOR VIVA AND DEMONSTRATION WITH NOTED QUALIFICATIONS.

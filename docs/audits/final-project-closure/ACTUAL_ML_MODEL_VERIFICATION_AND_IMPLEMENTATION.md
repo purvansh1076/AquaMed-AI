@@ -153,9 +153,11 @@ An empirical trace was executed from user input to frontend rendering:
          ▼
 [5. Split Conformal Prediction Interval (app/ml/conformal_predictor.py:192)]
     Calibration partition: Validation split (N=450)
-    Heteroscedastic area scale factor: 1.30
+    Area scale s(A) = 0.8 + 0.2·clip(A, 0.5, 5.0)  → 1.0 at 1 ha, 1.2 at 2 ha, 1.5 at 3.5 ha
     Coverage basis: Global empirical calibration (no distribution-free guarantee claimed)
-    Bounds: [102.47 m³, 221.24 m³] (Width: 118.77 m³)
+    Bounds at 1 ha:   [116.18 m³, 207.54 m³] (Width: 91.36 m³)
+    Bounds at 3.5 ha: [93.34 m³, 230.38 m³] (Width: 137.04 m³)
+    (Superseded: the former constant 1.30 factor and [102.47, 221.24] bounds are obsolete.)
          │
          ▼
 [6. SHAP TreeExplainer Decomposition (app/ml/explainer.py:283)]
@@ -167,7 +169,8 @@ An empirical trace was executed from user input to frontend rendering:
          ▼  HTTP 200 OK (JSON Response)
 [7. Frontend UI Presentation (CustomFarmPredictor.tsx & PredictionsPage.tsx)]
     Point Prediction: 161.86 m³/day (Badge: "Live API Inference")
-    Conformal Range: 102.5 m³ – 221.2 m³ (90% Empirical Coverage Note)
+    Conformal Range: 116.18 m³ – 207.54 m³ at 1 ha; 93.34 m³ – 230.38 m³ at 3.5 ha
+                     (nominal 90% empirical target; former 102.5–221.2 range obsolete)
     Benchmark Comparison: ML (161.86 m³) vs FAO-56 Reference (158.13 m³), Deviation: +2.36%
 ```
 
@@ -241,7 +244,7 @@ All automated tests across ML, API, and frontend components were executed:
    * *Honest Finding:* The XGBoost model is an accurate mathematical surrogate for the FAO-56 crop evapotranspiration equations ($R^2 = 0.9699$). It provides rapid millisecond inference for multi-agent optimization, but it was not trained on physical soil capacitance probes or canal acoustic flowmeters.
    * *Recommendation:* In future operational iterations, retrain the model on genuine agricultural extension telemetry from agricultural university experimental plots.
 2. **Conformal Coverage Interpretation:**
-   * *Honest Finding:* The conformal prediction intervals use empirical calibration on the validation split ($N=450$) with a heuristic area-scaling factor ($1.3\times$).
+   * *Honest Finding:* The conformal prediction intervals use empirical calibration on the validation split ($N=450$) with the heuristic area-scaling function $s(A) = 0.8 + 0.2 \cdot \mathrm{clip}(A, 0.5, 5.0)$ (1.0× at 1 ha, 1.5× at 3.5 ha).
    * *Recommendation:* The platform correctly disclaims distribution-free finite-sample guarantees, honestly communicating empirical coverage to users.
 3. **Model Deserialization Parameter Compatibility:**
    * *Honest Finding:* In Python 3.12, unpickling XGBoost boosters serialized under older versions requires setting `base_score` in memory via `load_model()` to prevent Python wrapper parameter drop. This workaround is properly implemented in `trainer.py`.

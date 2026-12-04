@@ -54,13 +54,29 @@ it). The value is retained because artifacts are frozen and it errs conservative
 
 | Role | Model | Evidence |
 |---|---|---|
-| Selected by the trainer's reported test-MAE rule | **RandomForest** | `evaluation_results.json` `best_model = "RandomForest"`; test MAE 17.486 vs XGBoost 18.631 |
+| Selected by the **current** trainer policy (`trainer.select_best_model`, validation MAE only) | **RandomForest** | validation MAE 17.794 vs XGBoost 18.817; the test split is no longer consulted during selection (`test_split_used_for_selection = false` in new runs) |
+| Provenance of `best_model` in the **shipped** artifact | **RandomForest**, chosen under the superseded test-MAE rule | `evaluation_results.json` `best_model = "RandomForest"`; test MAE 17.486 vs XGBoost 18.631. The shipped file carries **no** `selection` block, so it cannot evidence the validation rule |
 | Actually served by the runtime | **XGBoost** | `predictor` loads `xgb_model.joblib`; every served prediction and interval is XGBoost |
 | Produced the normalised calibration threshold | **XGBoost** | `25.661027` reproduced; RandomForest value would be `25.306126` |
 | Produced the absolute stored threshold | **Unresolved** | `45.68` reproduces for neither model; nearest viable story is XGBoost `44.68` transcription |
 
-The project does **not** claim that the served model is the one the selection rule chose, and does not silently
-switch either. The discrepancy is disclosed in the model card and the U8.5 provenance report.
+**The served model is not the model the selection rule chose, and this is not silently switched.** The discrepancy is
+disclosed in the model card and the U8.5 provenance report.
+
+**A note on which rule the artifact proves.** `evaluation_results.json` was written before model selection was moved
+off the test split, so:
+
+* its `best_model` field was produced by the **superseded** test-MAE rule;
+* it contains **no** `selection` object — no `criterion`, no `selection_split`, no
+  `test_split_used_for_selection` flag — and therefore cannot be cited as evidence that the corrected
+  validation-MAE policy was applied;
+* the two rules happen to agree on these artifacts (RandomForest wins on validation *and* on test), so the
+  recorded value is not misleading, but the agreement is a coincidence of this split, not a proof.
+
+Only a run of the corrected `scripts/train_models.py` produces the `selection` metadata described in the trainer
+docstring. Until the artifacts are regenerated under pinned library versions, the artifact-level provenance is
+"RandomForest, legacy test-MAE rule" and the code-level policy is "RandomForest, validation MAE" — stated
+separately, as above, rather than conflated.
 
 If the selection rule were honoured, every interval would need recalibration: RandomForest gives
 `q_hat = 44.484181` (exact) and `q_norm = 25.306126`. Mixing an XGBoost-calibrated threshold with a RandomForest

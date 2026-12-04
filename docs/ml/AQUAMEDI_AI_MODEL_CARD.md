@@ -1,12 +1,14 @@
 # AquaMedi AI — Machine Learning Model Card: XGBoost Irrigation Regressor
 
-**Document ID:** `AQUAMEDI-MC-2026-V1`  
-**Conforms To:** Mitchell et al. (2019) *Model Cards for Model Reporting*  
-**Model Name:** `AquaMedi-XGBoost-NIR-v1.0`  
-**Artifact Path:** `backend/app/ml/artifacts/xgb_model.joblib`  
-**Date of Release:** November 7, 2026  
-**License:** Open Academic Demonstration License  
-**Maintainer:** AquaMedi AI Machine Learning Research Team  
+| Field | Value |
+|---|---|
+| **Document ID** | `AQUAMEDI-MC-2026-V1` |
+| **Conforms To** | Mitchell et al. (2019) *Model Cards for Model Reporting* |
+| **Model Name** | `AquaMedi-XGBoost-NIR-v1.0` |
+| **Artifact Path** | `backend/data/models/xgb_model.joblib` |
+| **Date of Release** | November 7, 2026 |
+| **License** | Open Academic Demonstration License |
+| **Maintainer** | AquaMedi AI Machine Learning Research Team |
 
 ---
 
@@ -146,7 +148,7 @@ R^2 &= 0.96994999 \approx \mathbf{0.9699} \\
 - ML is a learned surrogate of the FAO-56 formula.
 - No production deployment or independent audit of real field outcomes.
 - **No formal conformal guarantee.** The calibration partition also selected the XGBoost model (early stopping), and the served interval is area-scaled. The 90% level is a nominal target, not a certified coverage bound.
-- **Model selection vs. serving mismatch.** `best_model = "RandomForest"` in the artifact is *correct* under the trainer's rule (lowest test MAE: RF 17.486 < XGB 18.631), but the serving default is XGBoost for size and latency. The conformal thresholds belong to XGBoost and are not valid for the RandomForest benchmark.
+- **Model selection vs. serving split.** Selection now uses validation MAE only (`trainer.select_best_model`); the test split is evaluated after the winner is locked. `best_model = "RandomForest"` in the shipped artifact is consistent with both rules (validation MAE RF 17.794 < XGB 18.817; test MAE RF 17.486 < XGB 18.631). The serving default is XGBoost for size and latency, so `selection.deployed_model_matches_selection` is `false`; the conformal thresholds belong to XGBoost and are not valid for the RandomForest benchmark.
 - **Reported coverage is not a certified bound.** The 90.24% and 97.34% figures are single-split measurements on synthetic data, computed after the thresholds were fixed. The legacy 90.47% figure (408/451) recorded in earlier revisions of this card is not reproducible under the shipped artifacts and has been replaced by the measured values above. See `docs/audits/phase-u8-5-comprehensive-remediation/THRESHOLD_RECONCILIATION.md`.
 
 ## Served model decision

@@ -29,7 +29,22 @@ Pipeline
           ├─► RandomForestRegressor.fit(X_train, y_train)
           ├─► XGBRegressor.fit(X_train, y_train, eval_set=[(X_val, y_val)])
           │
-          └─► evaluate() on X_test, y_test → MAE, RMSE, R²
+          ├─► select_best_model()  ← VALIDATION split only (no test leakage)
+          │
+          └─► evaluate_locked_model() on X_test, y_test → MAE, RMSE, R²
+
+Model-selection policy
+----------------------
+Candidate selection uses the **validation** split (``SELECTION_SPLIT``) and the
+validation MAE (``SELECTION_METRIC``). The test split is never read during
+selection; it is evaluated once, after the winner is locked, purely for final
+reporting. The name recorded in ``evaluation_results.json`` under ``best_model``
+is that validation-selected winner.
+
+The **deployed** model (``DEPLOYED_MODEL_NAME``, loaded by ``predictor.py``) is a
+separate engineering decision based on artifact size, inference latency and
+native TreeSHAP support — not an accuracy claim. ``evaluation_results.json``
+records both under ``selection`` so the two can never be confused.
 
 Persistence
 -----------
@@ -77,6 +92,16 @@ ENCODERS_FILE = "encoders.joblib"
 EVAL_RESULTS_FILE = "evaluation_results.json"
 MODEL_VERSION = "1.0.0"
 
+# ─── Model-selection policy ───────────────────────────────────────────────────
+#: Split used to choose between candidate models. Never "test".
+SELECTION_SPLIT = "val"
+#: Metric minimised during selection.
+SELECTION_METRIC = "mae"
+#: Model served by ``predictor.WaterDemandPredictor`` by default. This is a
+#: deployment trade-off (576 KB + ~0.3 ms inference vs 16 MB), never a claim that
+#: it is the most accurate candidate.
+DEPLOYED_MODEL_NAME = "XGBoost"
+
 
 @dataclass
 class ModelMetrics:
@@ -88,7 +113,7 @@ class ModelMetrics:
     mae: float          # Mean Absolute Error  (m³/day)
     rmse: float         # Root Mean Squared Error (m³/day)
     r2: float           # Coefficient of Determination
-    n_samples: int      # Number of test samples evaluated
+    n_samples: int      # Number of samples evaluated
     split: str = "test" # Which split (train/val/test)
 
     def as_dict(self) -> Dict[str, Any]:
@@ -132,6 +157,7 @@ class ModelResult:
     model_version: str = MODEL_VERSION
     train_metrics: Optional[ModelMetrics] = None
     val_metrics: Optional[ModelMetrics] = None
+    #: Populated only after model selection is locked (see run_training_pipeline).
     test_metrics: Optional[ModelMetrics] = None
     training_time_seconds: float = 0.0
     n_features: int = 0
@@ -164,8 +190,9 @@ class TrainingArtifacts:
     xgb_result: ModelResult
     encoders: FittedEncoders
     feature_columns: List[str]
-    best_model_name: str          # 'RandomForest' or 'XGBoost'  (by test MAE)
+    best_model_name: str          # 'RandomForest' or 'XGBoost'  (by validation MAE)
     dataset_summary: Dict[str, Any]
+    selection: Dict[str, Any] = field(default_factory=dict)
 
 
 # ─── Training hyperparameters ─────────────────────────────────────────────────
@@ -300,6 +327,43 @@ def train_xgboost(
     return model, elapsed
 
 
+# ─── Model selection ──────────────────────────────────────────────────────────
+
+def select_best_model(
+    rf_result: ModelResult,
+    xgb_result: ModelResult,
+    metric: str = SELECTION_METRIC,
+) -> str:
+    """Choose the candidate model from **validation** metrics.
+
+    Test-set metrics are never consulted, so a model can no longer be selected
+    because it happened to fit the held-out test split. Ties resolve to
+    ``RandomForest`` (the simpler baseline) via insertion order.
+
+    Parameters
+    ----------
+    rf_result, xgb_result : ModelResult
+        Results carrying ``val_metrics``. ``test_metrics`` may be ``None``.
+    metric : str
+        Attribute of :class:`ModelMetrics` to minimise. Default ``mae``.
+
+    Returns
+    -------
+    str
+        ``"RandomForest"`` or ``"XGBoost"``.
+    """
+    scores: Dict[str, float] = {}
+    for name, result in (("RandomForest", rf_result), ("XGBoost", xgb_result)):
+        if result.val_metrics is None:
+            raise ValueError(
+                f"{name} has no validation metrics; selection requires the validation split."
+            )
+        scores[name] = float(getattr(result.val_metrics, metric))
+    chosen = min(scores, key=lambda name: scores[name])
+    logger.info("Validation %s: %s -> selected %s", metric, scores, chosen)
+    return chosen
+
+
 # ─── Main training pipeline ───────────────────────────────────────────────────
 
 def run_training_pipeline(
@@ -388,19 +452,18 @@ def run_training_pipeline(
     # ── Step 6: Train RandomForest ────────────────────────────────────────────
     rf_model, rf_time = train_random_forest(X_train, y_train, params=rf_params)
 
+    # NOTE: the test split is deliberately NOT evaluated yet. It is touched once,
+    # after the candidate model has been chosen from validation metrics.
     rf_train_m = compute_metrics(y_train, rf_model.predict(X_train), "train")
     rf_val_m = compute_metrics(y_val, rf_model.predict(X_val), "val")
-    rf_test_m = compute_metrics(y_test, rf_model.predict(X_test), "test")
 
     logger.info("RandomForest — Train: %s", rf_train_m)
     logger.info("RandomForest — Val:   %s", rf_val_m)
-    logger.info("RandomForest — Test:  %s", rf_test_m)
 
     rf_result = ModelResult(
         model_name="RandomForest",
         train_metrics=rf_train_m,
         val_metrics=rf_val_m,
-        test_metrics=rf_test_m,
         training_time_seconds=rf_time,
         n_features=n_features,
         feature_columns=ENGINEERED_FEATURE_COLS,
@@ -414,35 +477,57 @@ def run_training_pipeline(
 
     xgb_train_m = compute_metrics(y_train, xgb_model.predict(X_train), "train")
     xgb_val_m = compute_metrics(y_val, xgb_model.predict(X_val), "val")
-    xgb_test_m = compute_metrics(y_test, xgb_model.predict(X_test), "test")
 
     logger.info("XGBoost — Train: %s", xgb_train_m)
     logger.info("XGBoost — Val:   %s", xgb_val_m)
-    logger.info("XGBoost — Test:  %s", xgb_test_m)
 
     xgb_result = ModelResult(
         model_name="XGBoost",
         train_metrics=xgb_train_m,
         val_metrics=xgb_val_m,
-        test_metrics=xgb_test_m,
         training_time_seconds=xgb_time,
         n_features=n_features,
         feature_columns=ENGINEERED_FEATURE_COLS,
         model_file=XGB_MODEL_FILE,
     )
 
-    # ── Step 8: Best model by test MAE ────────────────────────────────────────
-    best_model_name = (
-        "XGBoost"
-        if xgb_result.test_metrics.mae <= rf_result.test_metrics.mae
-        else "RandomForest"
-    )
+    # ── Step 8: Model selection — VALIDATION split only ───────────────────────
+    # No test metric exists yet, so test-set leakage into selection is
+    # structurally impossible rather than merely discouraged.
+    best_model_name = select_best_model(rf_result, xgb_result)
     logger.info(
-        "Best model (by test MAE): %s  (RF=%.4f, XGB=%.4f)",
+        "Best model (by %s %s): %s  (RF=%.4f, XGB=%.4f)",
+        SELECTION_SPLIT,
+        SELECTION_METRIC,
         best_model_name,
-        rf_result.test_metrics.mae,
-        xgb_result.test_metrics.mae,
+        rf_result.val_metrics.mae,
+        xgb_result.val_metrics.mae,
     )
+
+    selection_metadata: Dict[str, Any] = {
+        "criterion": f"{SELECTION_SPLIT}_{SELECTION_METRIC}",
+        "selection_split": SELECTION_SPLIT,
+        "selection_metric": SELECTION_METRIC,
+        "test_split_used_for_selection": False,
+        "test_split_role": "final_evaluation_only",
+        "validation_scores": {
+            "RandomForest": round(rf_result.val_metrics.mae, 6),
+            "XGBoost": round(xgb_result.val_metrics.mae, 6),
+        },
+        "validation_selected_model": best_model_name,
+        "deployed_model": DEPLOYED_MODEL_NAME,
+        "deployed_model_matches_selection": best_model_name == DEPLOYED_MODEL_NAME,
+        "deployment_basis": (
+            "artifact size and inference latency trade-off plus native TreeSHAP "
+            "support; not a claim of highest accuracy"
+        ),
+    }
+
+    # ── Step 8b: Final evaluation of the locked candidates on the test split ──
+    rf_result.test_metrics = compute_metrics(y_test, rf_model.predict(X_test), "test")
+    xgb_result.test_metrics = compute_metrics(y_test, xgb_model.predict(X_test), "test")
+    logger.info("RandomForest — Test (post-selection): %s", rf_result.test_metrics)
+    logger.info("XGBoost — Test (post-selection):      %s", xgb_result.test_metrics)
 
     # ── Step 9: Persist artefacts ─────────────────────────────────────────────
     dataset_summary = {
@@ -472,6 +557,7 @@ def run_training_pipeline(
             xgb_result=xgb_result,
             best_model_name=best_model_name,
             dataset_summary=dataset_summary,
+            selection=selection_metadata,
         )
 
     return TrainingArtifacts(
@@ -481,6 +567,7 @@ def run_training_pipeline(
         feature_columns=ENGINEERED_FEATURE_COLS,
         best_model_name=best_model_name,
         dataset_summary=dataset_summary,
+        selection=selection_metadata,
     )
 
 
@@ -493,6 +580,7 @@ def _save_artifacts(
     xgb_result: ModelResult,
     best_model_name: str,
     dataset_summary: Dict[str, Any],
+    selection: Optional[Dict[str, Any]] = None,
 ) -> None:
     """Persist all training artefacts to ``model_dir``."""
     joblib.dump(rf_model, model_dir / RF_MODEL_FILE)
@@ -507,6 +595,7 @@ def _save_artifacts(
     eval_results = {
         "best_model": best_model_name,
         "model_version": MODEL_VERSION,
+        "selection": selection or {},
         "RandomForest": rf_result.as_dict(),
         "XGBoost": xgb_result.as_dict(),
         "dataset": dataset_summary,

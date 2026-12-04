@@ -17,7 +17,7 @@
 
 - **Synthetic Data Grounding:** Operational training observations (3,000 samples) were generated synthetically using the standard **FAO-56 Penman-Monteith methodology** perturbed with controlled Gaussian noise. No physical in-situ IoT moisture probes or canal telemetry sensors were deployed.
 - **ML Surrogate Role:** The XGBoost model serves as a high-speed computational surrogate ($R^2 = 0.9699$, $\text{MAE} = 18.63\text{ m}^3/\text{day}$) of complex soil-crop-water interactions to enable sub-second optimization loops.
-- **Empirically Calibrated Uncertainty:** Conformal prediction intervals ($[102.5, 221.2]\text{ m}^3/\text{day}$ at 90% confidence) are empirically calibrated on the validation split; they do not claim a formal distribution-free finite-sample guarantee due to validation split early-stopping parameter selection and heuristic area scaling ($1.3\times$).
+- **Empirically Calibrated Uncertainty:** Conformal prediction intervals are calibrated on the validation split ($N=450$; $q_{\mathrm{hat}} = 45.68\ \mathrm{m^3}$ absolute residual, $q_{\mathrm{norm}} = 25.661$ area-normalized) and widened by the parcel-area factor $s(A) = 0.8 + 0.2 \cdot \mathrm{clip}(A, 0.5, 5.0)$, i.e. $1.0\times$ at $1\text{ ha}$, $1.2\times$ at $2\text{ ha}$ and $1.5\times$ at $3.5\text{ ha}$. They do **not** claim a formal distribution-free finite-sample guarantee, because the calibration split also performed early stopping and the area scaling lies outside the strict split-conformal construction. Two worked examples produced by the **current shipped model and its interval implementation** — for a $161.86\ \mathrm{m^3/\text{day}}$ point prediction — are $[116.18, 207.54]\ \mathrm{m^3/\text{day}}$ at $1\ \mathrm{ha}$ and $[93.34, 230.38]\ \mathrm{m^3/\text{day}}$ at $3.5\ \mathrm{ha}$. These are **illustrative examples for that specific input, not universal prediction intervals**: the bounds always depend on the point prediction and on the parcel area passed to the endpoint. The former example interval `[102.5, 221.2] m³/day` is obsolete — it assumed a constant `1.3×` factor that the implementation never had.
 - **Decision-Support Scope:** AquaMedi AI is an **advisory decision-support platform** for irrigation extension officers and water management boards. It does not actuate physical electro-mechanical canal sluice gates.
 - **Demonstration Pages:** Crop Health imagery and canopy stress records are displayed as static demonstration records to illustrate UI integration; no live satellite ingestion pipeline is connected.
 
@@ -76,7 +76,7 @@ AquaMedi AI introduces a transparent, three-tier computational intelligence pipe
 | Interface Page | Underlying Technology | Nature of Output |
 |---|---|---|
 | **Custom Farm Predictor** (`/predictions`) | XGBoost Regressor (`xgb_model.joblib`) | **Live ML Inference** |
-| **Conformal Interval** (`/predictions`) | Split Conformal Calibration ($q = 59.35\text{ m}^3$) | **Empirical Uncertainty** |
+| **Conformal Interval** (`/predictions`) | Split Conformal Calibration ($q_{\mathrm{hat}} = 45.68\text{ m}^3$ absolute residual; $q_{\mathrm{norm}} = 25.661$ area-normalized) | **Empirical Uncertainty** |
 | **Feature Waterfall** (`/explainability`) | SHAP TreeExplainer ($E[f(X)] = 214.18\text{ m}^3$) | **Feature Attribution** |
 | **Irrigation Advisory** (`/irrigation-advisory`) | FAO-56 Penman-Monteith ($ET_c = ET_0 \times K_c$) | **Deterministic Formula** |
 | **Crop Health** (`/crop-health`) | Agronomic Reference Datasets | **Static Demonstration** |
@@ -96,7 +96,8 @@ AquaMedi AI introduces a transparent, three-tier computational intelligence pipe
   - **$\text{MAE} = 18.63\text{ m}^3/\text{day}$**
   - **$\text{RMSE} = 29.27\text{ m}^3/\text{day}$**
 - **Inference Latency:** Raw C-level tree traversal executes in **~0.33 ms** (end-to-end Python validation, feature engineering, and interval pipeline: **~9 ms**).
-- **Runtime Deployment Rationale:** Random Forest achieved slightly lower MAE ($17.49\text{ m}^3$) but required a 16.34 MB artifact (28× larger). XGBoost was selected for production because of its 576 KB footprint, sub-millisecond C inference, regularized handling of drought scarcity residuals, and native TreeSHAP integration.
+- **Model-Selection Policy:** candidates are ranked on the **validation** split only (`trainer.select_best_model`), and the test split is evaluated once *after* the winner is locked. On the shipped artifacts the validation-selected model is Random Forest (val MAE $17.79$ vs XGBoost $18.82$; test MAE $17.49$ vs $18.63$). The test split therefore never influences selection, and `evaluation_results.json → selection` records the criterion, both validation scores, and the deployed model.
+- **Runtime Deployment Rationale:** the deployed model is XGBoost, an **engineering** choice rather than an accuracy claim. Random Forest needs a 16.34 MB artifact (28× larger) and lacks native TreeSHAP. XGBoost was selected for production because of its 576 KB footprint, sub-millisecond C inference, regularized handling of drought scarcity residuals, and native TreeSHAP integration; its conformal thresholds ($q_{\mathrm{hat}} = 45.68$, $q_{\mathrm{norm}} = 25.661$) are XGBoost-calibrated and are not valid for the Random Forest benchmark.
 
 ### The 22-Dimensional Feature Space
 1. **Base Agronomic (13):** `farm_area_hectares`, `et0_mm_per_day`, `kc_value`, `etc_mm_per_day`, `soil_whc_mm_per_m`, `preferred_start_hour`, `irrigation_window_hours`, `flexibility_score`, `urgency_score`, `crop_stress_index`, `temperature_celsius`, `humidity_percent`, `rainfall_mm`.
@@ -262,7 +263,7 @@ npm run build
 cd backend
 python -m pytest tests/ --tb=short
 ```
-- Covers XGBoost inference, conformal calibration provenance, RBAC authorization, and Google OR-Tools optimization constraints.
+- **Pytest Suite:** 1,026 passing tests covering XGBoost inference, model-selection policy (no test-set leakage), shipped-artifact loader calibration, conformal calibration provenance, RBAC authorization, and Google OR-Tools optimization constraints.
 
 ---
 
